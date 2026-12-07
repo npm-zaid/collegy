@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, RotateCcw, CheckCircle } from "lucide-react";
+import { RiSendPlaneLine, RiRestartLine, RiCheckboxCircleLine, RiNewspaperLine } from "react-icons/ri";
 import {
   PageHeader, FormCard, FormGroup, Input, Select, Textarea,
   Btn, ToastProvider, useToast,
-} from  "../../../admin-compo/AdminUi";
+} from "../../../admin-compo/AdminUi";
 
-const API = 'https://finale-beacon-backend.vercel.app';
+const API = "https://finale-beacon-backend.vercel.app";
 
 const CATEGORIES = ["All", "Academics", "Exam", "Admission"];
 
@@ -30,15 +30,15 @@ export default function AddNewsPage() {
 
   const handlePublish = async () => {
     if (!form.title.trim() || !form.summary.trim()) {
-      toast("⚠️ Headline and summary are required!");
+      toast("Headline and summary are required!", "warning");
       return;
     }
     const article = {
       ...form,
       date: form.date || new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
-      source: form.source || "Collegy",
+      source: form.source || "FinaleBeacon",
     };
-    
+
     try {
       const res = await fetch(`${API}/api/notifications`, {
         method: "POST",
@@ -48,14 +48,14 @@ export default function AddNewsPage() {
 
       if (res.ok) {
         setSaved(true);
-        toast("📰 News article published!");
+        toast("News article published!", "success");
         setTimeout(() => { setSaved(false); setForm(EMPTY); }, 2000);
       } else {
-        toast("❌ Error publishing article!");
+        toast("Error publishing article!", "error");
       }
     } catch (error) {
       console.error(error);
-      toast("❌ Network error!");
+      toast("Network error!", "error");
     }
   };
 
@@ -68,7 +68,6 @@ export default function AddNewsPage() {
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Form */}
         <div className="xl:col-span-2">
           <FormCard title="Article Details" index={0}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -93,7 +92,7 @@ export default function AddNewsPage() {
               </FormGroup>
               <FormGroup label="Summary *" full>
                 <Textarea
-                  placeholder="Write a brief, informative summary of the article. Keep it clear and student-friendly."
+                  placeholder="Write a brief, informative summary of the article."
                   value={form.summary}
                   onChange={set("summary")}
                   rows={5}
@@ -103,58 +102,56 @@ export default function AddNewsPage() {
           </FormCard>
 
           <div className="flex items-center gap-3">
-            <Btn onClick={handlePublish} className={saved ? "!bg-emerald-500" : ""}>
+            <Btn onClick={handlePublish} className={`!rounded-full ${saved ? "!bg-emerald-600" : ""}`}>
               {saved
-                ? <><CheckCircle size={13} /> Published!</>
-                : <><Send size={13} /> Publish Article</>
+                ? <><RiCheckboxCircleLine size={14} /> Published!</>
+                : <><RiSendPlaneLine size={14} /> Publish Article</>
               }
             </Btn>
-            <Btn variant="ghost" onClick={() => setForm(EMPTY)}>
-              <RotateCcw size={13} /> Reset
+            <Btn variant="ghost" onClick={() => setForm(EMPTY)} className="!rounded-full">
+              <RiRestartLine size={14} /> Reset
             </Btn>
-            <Btn variant="ghost" onClick={() => router.push("/admin/news")}>
+            <Btn variant="ghost" onClick={() => router.push("/admin/news")} className="!rounded-full">
               ← All News
             </Btn>
           </div>
         </div>
 
-        {/* Preview */}
         <div className="xl:col-span-1">
-          <div className="sticky top-24">
+          <div className="sticky top-6">
             <div className="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">Live Preview</div>
-            <div className={`bg-white border rounded-[20px] p-5 transition-all duration-300 ${preview ? "border-[#2667ff]/30 shadow-md shadow-blue-50" : "border-slate-100"}`}>
+            <div className={`bg-white border rounded-[24px] p-5 transition-all duration-300 shadow-sm ${preview ? "border-[#2667ff]/30 shadow-md" : "border-slate-200/75"}`}>
               {preview ? (
                 <>
                   <div className="flex items-center gap-2 mb-3">
                     {form.category && (
-                      <span className="bg-[#EEF3FF] text-[#2667ff] text-[9px] font-black px-2 py-1 rounded-full uppercase tracking-wider">
+                      <span className="bg-[#EEF3FF] text-[#2667ff] text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
                         {form.category}
                       </span>
                     )}
                   </div>
-                  <h3 className="font-black text-[14px] text-slate-800 leading-snug mb-2">
+                  <h3 className="font-black text-sm text-slate-900 leading-snug mb-2">
                     {form.title || "Your headline will appear here"}
                   </h3>
                   {form.source && (
-                    <div className="text-[11px] text-slate-400 font-semibold mb-2">
+                    <div className="text-xs text-slate-400 font-semibold mb-2">
                       {form.source} · {form.date || "Today"}
                     </div>
                   )}
-                  <p className="text-[12px] text-slate-500 leading-relaxed">
+                  <p className="text-xs text-slate-500 leading-relaxed">
                     {form.summary || "Your summary will appear here…"}
                   </p>
                 </>
               ) : (
                 <div className="text-center py-10 text-slate-300">
-                  <div className="text-4xl mb-3">📝</div>
-                  <p className="text-[12px] font-semibold">Start typing to see preview</p>
+                  <RiNewspaperLine size={34} className="mx-auto mb-3 text-slate-300" />
+                  <p className="text-xs font-semibold text-slate-400">Start typing to see preview</p>
                 </div>
               )}
             </div>
 
-            {/* Tips */}
-            <div className="mt-5 bg-amber-50 border border-amber-100 rounded-[16px] p-5">
-              <div className="text-[10px] font-black uppercase tracking-[.1em] text-amber-600 mb-3">Writing Tips</div>
+            <div className="mt-5 bg-amber-50 border border-amber-200/70 rounded-[20px] p-5">
+              <div className="text-[10px] font-black uppercase tracking-[.1em] text-amber-700 mb-3">Writing Tips</div>
               <ul className="space-y-2">
                 {[
                   "Keep headline under 80 characters",
@@ -162,8 +159,8 @@ export default function AddNewsPage() {
                   "Include exam dates when relevant",
                   "Add official source URL for credibility",
                 ].map((tip) => (
-                  <li key={tip} className="text-[11px] text-amber-700 font-medium flex items-start gap-2">
-                    <span className="mt-0.5 flex-shrink-0">•</span>
+                  <li key={tip} className="text-[11px] text-amber-800 font-medium flex items-start gap-2">
+                    <span className="mt-0.5 shrink-0">•</span>
                     {tip}
                   </li>
                 ))}

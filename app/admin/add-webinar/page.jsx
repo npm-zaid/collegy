@@ -2,15 +2,43 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, RotateCcw, CheckCircle, Video, Mic, CalendarDays, Play, Clock, Users, ExternalLink } from "lucide-react";
 import {
-  PageHeader, FormCard, FormGroup, Input, Select, Textarea,
-  Btn, ToastProvider, useToast,
+  RiSendPlaneLine,
+  RiRestartLine,
+  RiCheckboxCircleLine,
+  RiMicLine,
+  RiCalendarLine,
+  RiPlayFill,
+  RiTimeLine,
+  RiGroupLine,
+  RiArrowLeftLine,
+  RiLightbulbLine,
+} from "react-icons/ri";
+import {
+  PageHeader,
+  FormCard,
+  FormGroup,
+  Input,
+  Select,
+  Textarea,
+  Btn,
+  ToastProvider,
+  useToast,
 } from "../../../admin-compo/AdminUi";
 import { createWebinarApi } from "../../../lib/webinarApi";
 
 const STATUS_OPTIONS = ["UPCOMING", "LIVE", "RECORDED"];
-const CATEGORY_OPTIONS = ["Engineering", "Medical", "Management", "Admissions", "Scholarship", "Law", "Design", "Study Abroad", "General"];
+const CATEGORY_OPTIONS = [
+  "Engineering",
+  "Medical",
+  "Management",
+  "Admissions",
+  "Scholarship",
+  "Law",
+  "Design",
+  "Study Abroad",
+  "General",
+];
 const POPULAR_ICONS = ["🎯", "🔬", "📝", "🏆", "⚙️", "💼", "📚", "✈️", "💰", "⚖️", "🎓", "🚀"];
 
 const EMPTY_FORM = {
@@ -40,15 +68,15 @@ export default function AddWebinarPage() {
 
   const handleSubmit = async () => {
     if (!form.title.trim()) {
-      toast("⚠️ Webinar title is required!");
+      toast("Webinar title is required", "warning");
       return;
     }
     if (!form.name.trim()) {
-      toast("⚠️ Speaker / Host name is required!");
+      toast("Speaker / Host name is required", "warning");
       return;
     }
     if (!form.url.trim()) {
-      toast("⚠️ Webinar URL is required!");
+      toast("Webinar URL is required", "warning");
       return;
     }
 
@@ -56,13 +84,13 @@ export default function AddWebinarPage() {
     try {
       await createWebinarApi(form);
       setSaved(true);
-      toast("🎉 Webinar published successfully!");
+      toast("Webinar published successfully", "success");
       setTimeout(() => {
         router.push("/admin/webinars");
       }, 1200);
     } catch (err) {
       console.error(err);
-      toast(`❌ ${err.message || "Failed to publish webinar"}`);
+      toast(err.message || "Failed to publish webinar", "error");
     } finally {
       setSaving(false);
     }
@@ -78,6 +106,15 @@ export default function AddWebinarPage() {
       <PageHeader
         title="Add New Webinar"
         subtitle="Schedule live webinars, expert sessions, and recordings"
+        action={
+          <Btn
+            variant="ghost"
+            onClick={() => router.push("/admin/webinars")}
+            className="!rounded-full"
+          >
+            <RiArrowLeftLine size={14} /> All Webinars
+          </Btn>
+        }
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
@@ -142,21 +179,19 @@ export default function AddWebinarPage() {
               </FormGroup>
 
               <FormGroup label="Icon / Emoji">
-                <div className="flex items-center gap-2">
-                  <Input
-                    className="!w-24 text-center text-lg"
-                    value={form.icon}
-                    onChange={set("icon")}
-                  />
-                  <div className="flex flex-wrap gap-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-20 shrink-0 text-center">
+                    <Input value={form.icon} onChange={set("icon")} />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
                     {POPULAR_ICONS.map((emoji) => (
                       <button
                         type="button"
                         key={emoji}
                         onClick={() => setIcon(emoji)}
-                        className={`w-8 h-8 rounded-lg border text-sm flex items-center justify-center transition-all ${
+                        className={`w-8 h-8 rounded-full border text-sm flex items-center justify-center transition-all ${
                           form.icon === emoji
-                            ? "bg-[#2667ff] text-white border-[#2667ff] scale-110"
+                            ? "bg-[#2667ff] text-white border-[#2667ff] scale-105 shadow-sm"
                             : "bg-slate-50 border-slate-200 hover:bg-slate-100"
                         }`}
                       >
@@ -178,108 +213,119 @@ export default function AddWebinarPage() {
             </div>
           </FormCard>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Btn
               onClick={handleSubmit}
               disabled={saving}
-              className={saved ? "!bg-emerald-500" : ""}
+              className={`!rounded-full ${saved ? "!bg-emerald-500" : ""}`}
             >
               {saved ? (
-                <><CheckCircle size={14} /> Published!</>
+                <>
+                  <RiCheckboxCircleLine size={15} /> Published!
+                </>
               ) : saving ? (
                 "Publishing..."
               ) : (
-                <><Send size={14} /> Publish Webinar</>
+                <>
+                  <RiSendPlaneLine size={15} /> Publish Webinar
+                </>
               )}
             </Btn>
-            <Btn variant="ghost" onClick={() => setForm(EMPTY_FORM)}>
-              <RotateCcw size={14} /> Reset
-            </Btn>
-            <Btn variant="ghost" onClick={() => router.push("/admin/webinars")}>
-              ← All Webinars
+            <Btn
+              variant="ghost"
+              onClick={() => setForm(EMPTY_FORM)}
+              className="!rounded-full"
+            >
+              <RiRestartLine size={14} /> Reset
             </Btn>
           </div>
         </div>
 
         {/* Live Card Preview */}
         <div className="xl:col-span-1">
-          <div className="sticky top-24">
-            <div className="text-[10px] font-black uppercase tracking-[.15em] text-slate-400 mb-3">
-              Dashboard Card Preview
-            </div>
+          <div className="sticky top-24 space-y-5">
+            <div className="bg-white rounded-[24px] border border-slate-200/75 p-5 shadow-[0_10px_30px_rgba(15,23,42,0.03)]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 mb-4">
+                Dashboard Card Preview
+              </div>
 
-            <div className="bg-[#3D6BE8]/10 p-6 rounded-[2.5rem] border-2 border-zinc-100 shadow-xl flex items-center justify-center">
-              <div className="w-64 bg-white rounded-[2rem] p-5 border-2 border-[#3D6BE8]/50 shadow-lg">
-                {/* Top: icon + status badge */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-2 flex-1 min-w-0 mr-2">
-                    <span className="text-xl shrink-0 mt-0.5">{form.icon || "🎯"}</span>
-                    <div className="min-w-0">
-                      <p className="text-[12px] font-bold text-zinc-900 leading-tight line-clamp-2">
-                        {form.title || "Webinar Headline"}
-                      </p>
-                      <p className="text-[9px] text-zinc-400 mt-0.5 flex items-center gap-1 truncate">
-                        <Mic size={7} />
-                        {form.name || "Speaker Name"}
-                      </p>
+              <div className="bg-[#EEF3FF]/60 p-5 rounded-[22px] border border-[#2667ff]/15 flex items-center justify-center">
+                <div className="w-full max-w-[270px] bg-white rounded-[20px] p-5 border border-[#2667ff]/30 shadow-[0_10px_28px_rgba(38,103,255,0.08)]">
+                  {/* Top: icon + status badge */}
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                      <span className="text-xl shrink-0 mt-0.5">{form.icon || "🎯"}</span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-bold text-[#181A1F] leading-tight line-clamp-2">
+                          {form.title || "Webinar Headline"}
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 truncate">
+                          <RiMicLine size={11} className="shrink-0" />
+                          <span className="truncate">{form.name || "Speaker Name"}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Status badge */}
+                    <div
+                      className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black shrink-0 ${
+                        isLive
+                          ? "bg-rose-50 text-rose-600"
+                          : isUpcoming
+                          ? "bg-[#EEF3FF] text-[#2667ff]"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {isLive && (
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-rose-500" />
+                        </span>
+                      )}
+                      {isUpcoming && <RiCalendarLine size={10} />}
+                      {isRecorded && <RiPlayFill size={10} />}
+                      {form.status}
                     </div>
                   </div>
 
-                  {/* Status badge */}
-                  <div
-                    className={`flex items-center gap-1 px-2 py-1 rounded-full text-[8px] font-black shrink-0 ${
-                      isLive
-                        ? "bg-red-100 text-red-500"
-                        : isUpcoming
-                        ? "bg-[#3D6BE8]/10 text-[#3D6BE8]"
-                        : "bg-zinc-100 text-zinc-500"
-                    }`}
-                  >
-                    {isLive && (
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-red-500" />
+                  {/* Meta row */}
+                  <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+                    <div className="flex flex-col gap-0.5 text-[10px] text-slate-400 min-w-0">
+                      <span className="flex items-center gap-1 truncate">
+                        <RiGroupLine size={11} className="shrink-0" />{" "}
+                        {form.viewers || "500+ registered"}
                       </span>
-                    )}
-                    {isUpcoming && <CalendarDays size={8} />}
-                    {isRecorded && <Play size={8} />}
-                    {form.status}
+                      <span className="flex items-center gap-1 truncate">
+                        <RiTimeLine size={11} className="shrink-0" />{" "}
+                        {form.time || "Upcoming"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className={`px-3.5 py-1.5 rounded-full text-[10px] font-bold shrink-0 transition-all ${
+                        isLive
+                          ? "bg-rose-500 text-white"
+                          : isUpcoming
+                          ? "bg-[#2667ff] text-white"
+                          : "bg-[#181A1F] text-white"
+                      }`}
+                    >
+                      {isLive ? "Join" : isUpcoming ? "Register" : "Watch"}
+                    </button>
                   </div>
-                </div>
-
-                {/* Meta row */}
-                <div className="flex items-center justify-between mt-3">
-                  <div className="flex items-center gap-2 text-[9px] text-zinc-400">
-                    <span className="flex items-center gap-0.5">
-                      <Users size={8} /> {form.viewers || "500+ registered"}
-                    </span>
-                    <span className="flex items-center gap-0.5">
-                      <Clock size={8} /> {form.time || "Upcoming"}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className={`px-2.5 py-1 rounded-full text-[9px] font-black transition-all hover:opacity-85 ${
-                      isLive
-                        ? "bg-red-500 text-white"
-                        : isUpcoming
-                        ? "bg-[#3D6BE8] text-white"
-                        : "bg-zinc-900 text-white"
-                    }`}
-                  >
-                    {isLive ? "Join" : isUpcoming ? "Register" : "Watch"}
-                  </button>
                 </div>
               </div>
             </div>
 
             {/* Quick Helper */}
-            <div className="mt-5 bg-blue-50 border border-blue-100 rounded-[16px] p-5">
-              <div className="text-[10px] font-black uppercase tracking-[.1em] text-blue-600 mb-2">
-                Pro Tip
+            <div className="bg-[#EEF3FF] border border-[#2667ff]/15 rounded-[22px] p-5">
+              <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#2667ff] mb-2">
+                <RiLightbulbLine size={14} /> Pro Tip
               </div>
-              <p className="text-[11px] text-blue-800 leading-relaxed font-medium">
-                When students click <strong>Register</strong>, <strong>Join</strong>, or <strong>Watch</strong> on the home dashboard marquee, they are directed straight to your designated webinar link!
+              <p className="text-[12px] text-slate-700 leading-relaxed font-medium">
+                When students click <strong>Register</strong>, <strong>Join</strong>, or{" "}
+                <strong>Watch</strong> on the home dashboard marquee, they are directed straight to
+                your webinar link.
               </p>
             </div>
           </div>

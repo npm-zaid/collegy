@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { PageHeader, ToastProvider, useToast } from "../../../admin-compo/AdminUi";
+import { RiArrowLeftLine } from "react-icons/ri";
+import { PageHeader, Btn, ToastProvider, useToast } from "../../../admin-compo/AdminUi";
 import { getToken } from "../../../lib/auth";
 import CollegeForm from "../../../admin-compo/CollegeForm";
 
-const API =  "https://finale-beacon-backend.vercel.app";
+const API = "https://finale-beacon-backend.vercel.app";
 
 export default function AddCollegePage() {
   const router = useRouter();
-  const toast  = useToast();
+  const toast = useToast();
   const [loading, setLoading] = useState(false);
-  const [saved,   setSaved]   = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const handleSubmit = async (fd) => {
     setLoading(true);
@@ -25,14 +26,14 @@ export default function AddCollegePage() {
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        toast(`❌ ${data.errors?.join(", ") || data.message || "Failed to add college"}`);
+        toast(data.errors?.join(", ") || data.message || "Failed to add college", "error");
         return;
       }
       setSaved(true);
-      toast(`✅ ${data.data.collegeName} added successfully!`);
+      toast(`${data.data.collegeName} added successfully`, "success");
       setTimeout(() => setSaved(false), 2500);
-    } catch (err) {
-      toast("❌ Network error — please try again.");
+    } catch {
+      toast("Network error — please try again", "error");
     } finally {
       setLoading(false);
     }
@@ -43,7 +44,12 @@ export default function AddCollegePage() {
       <ToastProvider />
       <PageHeader
         title="Add New College"
-        subtitle="Fill in all the details to list a new institute"
+        subtitle="Fill in institute details, campus media, placements, and courses"
+        action={
+          <Btn variant="ghost" onClick={() => router.push("/admin/colleges")} className="!rounded-full">
+            <RiArrowLeftLine size={14} /> All Colleges
+          </Btn>
+        }
       />
       <CollegeForm
         mode="add"

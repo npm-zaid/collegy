@@ -1,9 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CalendarCheck, CheckCheck, Phone, Mail } from "lucide-react";
-import { PageHeader, TableWrap, AnimRow, Chip, Btn, Modal, ModalRow, ToastProvider, useToast } from "../../../admin-compo/AdminUi";
-
+import {
+  RiCalendarCheckLine,
+  RiCheckDoubleLine,
+  RiPhoneLine,
+  RiMailLine,
+  RiEyeLine,
+} from "react-icons/ri";
+import { PageHeader, TableWrap, AnimRow, Chip, Modal, ModalRow, ToastProvider, useToast } from "../../../admin-compo/AdminUi";
 
 function statusChip(status) {
   if (status === "Pending") return <Chip label="Pending" color="amber" />;
@@ -19,15 +24,11 @@ export default function ConsultationsPage() {
   const [filter, setFilter] = useState("All");
   const [selected, setSelected] = useState(null);
 
-
-  
   useEffect(() => {
     fetch("https://finale-beacon-backend.vercel.app/api/consultations")
       .then((res) => res.json())
       .then((resData) => {
-        if (resData.success) {
-          setData(resData.data);
-        }
+        if (resData.success) setData(resData.data);
       })
       .catch((err) => console.error("Error fetching consultations", err));
   }, []);
@@ -41,7 +42,7 @@ export default function ConsultationsPage() {
 
   const updateStatus = (id, status) => {
     setData((prev) => prev.map((c) => (c._id === id ? { ...c, status } : c)));
-    toast(`✅ Status updated to ${status}`);
+    toast(`Status updated to ${status}`, "success");
     setSelected(null);
   };
 
@@ -59,55 +60,67 @@ export default function ConsultationsPage() {
       <PageHeader
         title="Consultation Requests"
         subtitle="Students and parents who booked 1:1 counselling"
+        action={
+          <div className="flex flex-wrap items-center gap-1.5">
+            {FILTERS.map((f) => (
+              <button
+                key={f}
+                onClick={() => setFilter(f)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                  filter === f
+                    ? "bg-[#181A1F] text-white shadow-sm"
+                    : "bg-white border border-slate-200/80 text-slate-600 hover:border-[#2667ff]/40 hover:text-[#2667ff]"
+                }`}
+              >
+                {f}
+                <span className={`ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-black ${filter === f ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
+                  {counts[f]}
+                </span>
+              </button>
+            ))}
+          </div>
+        }
       />
-
-      {/* Filter tabs */}
-      <div className="flex items-center gap-2 mb-5">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            className={`px-4 py-2 rounded-xl text-[11px] font-bold transition-all ${
-              filter === f
-                ? "bg-[#2667ff] text-white shadow-md shadow-blue-100"
-                : "bg-white border border-slate-200 text-slate-500 hover:border-slate-300"
-            }`}
-          >
-            {f}
-            <span className={`ml-2 px-1.5 py-0.5 rounded-md text-[9px] font-black ${filter === f ? "bg-white/20" : "bg-slate-100"}`}>
-              {counts[f]}
-            </span>
-          </button>
-        ))}
-      </div>
 
       <TableWrap
         searchPlaceholder="Search by email or expert…"
         onSearch={setSearch}
         headers={["Student Email", "Phone", "Expert", "Date", "Slot", "Status", "Actions"]}
       >
-        {filtered.map((c, i) => (
-          <AnimRow key={c._id} index={i}>
-            <td className="px-5 py-4 text-[12px] text-slate-500 font-bold">{c.email}</td>
-            <td className="px-5 py-4 text-[12px] text-slate-600">{c.mobile}</td>
-            <td className="px-5 py-4">
+        {filtered.map((c) => (
+          <AnimRow key={c._id}>
+            <td className="text-xs text-slate-800 font-bold">{c.email}</td>
+            <td className="text-xs text-slate-600">{c.mobile}</td>
+            <td>
               <Chip label={c.expertName || "Expert"} color="blue" />
             </td>
-            <td className="px-5 py-4 text-[12px] text-slate-400 whitespace-nowrap">{new Date(c.date).toLocaleDateString()}</td>
-            <td className="px-5 py-4 text-[12px] text-slate-400 whitespace-nowrap">{c.timeSlot}</td>
-            <td className="px-5 py-4">{statusChip(c.status)}</td>
-            <td className="px-5 py-4">
-              <div className="flex items-center gap-2">
-                <Btn size="sm" variant="ghost" onClick={() => setSelected(c)}>View</Btn>
+            <td className="text-xs text-slate-400 whitespace-nowrap">{new Date(c.date).toLocaleDateString()}</td>
+            <td className="text-xs text-slate-500 whitespace-nowrap">{c.timeSlot}</td>
+            <td>{statusChip(c.status)}</td>
+            <td>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setSelected(c)}
+                  title="View"
+                  className="w-8 h-8 rounded-full bg-[#F4F5F8] text-slate-600 hover:bg-[#2667ff] hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <RiEyeLine size={14} />
+                </button>
                 {c.status === "Pending" && (
-                  <Btn size="sm" variant="success" onClick={() => updateStatus(c._id, "Scheduled")}>
-                    <CalendarCheck size={11} /> Schedule
-                  </Btn>
+                  <button
+                    onClick={() => updateStatus(c._id, "Scheduled")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider hover:bg-emerald-700"
+                  >
+                    <RiCalendarCheckLine size={12} /> Schedule
+                  </button>
                 )}
                 {c.status === "Scheduled" && (
-                  <Btn size="sm" variant="amber" onClick={() => updateStatus(c._id, "Done")}>
-                    <CheckCheck size={11} /> Done
-                  </Btn>
+                  <button
+                    onClick={() => updateStatus(c._id, "Done")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider hover:bg-amber-600"
+                  >
+                    <RiCheckDoubleLine size={12} /> Done
+                  </button>
                 )}
               </div>
             </td>
@@ -116,13 +129,11 @@ export default function ConsultationsPage() {
       </TableWrap>
 
       {filtered.length === 0 && (
-        <div className="text-center py-20 text-slate-400">
-          <div className="text-4xl mb-3">🔍</div>
-          <p className="font-bold">No consultations match your search.</p>
+        <div className="text-center py-16 bg-white rounded-[24px] border border-slate-200/75 text-slate-400 mt-3">
+          <p className="font-bold text-sm">No consultations match your search.</p>
         </div>
       )}
 
-      {/* Detail Modal */}
       <Modal open={!!selected} onClose={() => setSelected(null)} title={selected?.email || ""}>
         {selected && (
           <div>
@@ -133,28 +144,34 @@ export default function ConsultationsPage() {
             <ModalRow label="Date" value={new Date(selected.date).toLocaleDateString()} />
             <ModalRow label="Slot" value={selected.timeSlot} />
             <ModalRow label="Status" value={selected.status} />
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="flex flex-wrap gap-2.5 mt-6">
               <a
                 href={`mailto:${selected.email}`}
-                className="flex items-center gap-2 bg-[#EEF3FF] text-[#2667ff] px-4 py-2 rounded-xl text-[11px] font-bold hover:bg-[#2667ff] hover:text-white transition-all"
+                className="inline-flex items-center gap-1.5 bg-[#EEF3FF] text-[#2667ff] px-4 py-2 rounded-full text-xs font-bold hover:bg-[#2667ff] hover:text-white transition-all"
               >
-                <Mail size={13} /> Email
+                <RiMailLine size={14} /> Email
               </a>
               <a
                 href={`tel:${selected.mobile}`}
-                className="flex items-center gap-2 bg-emerald-50 text-emerald-600 px-4 py-2 rounded-xl text-[11px] font-bold hover:bg-emerald-500 hover:text-white transition-all"
+                className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-600 px-4 py-2 rounded-full text-xs font-bold hover:bg-emerald-600 hover:text-white transition-all"
               >
-                <Phone size={13} /> Call
+                <RiPhoneLine size={14} /> Call
               </a>
               {selected.status === "Pending" && (
-                <Btn size="sm" variant="success" onClick={() => updateStatus(selected._id, "Scheduled")}>
+                <button
+                  onClick={() => updateStatus(selected._id, "Scheduled")}
+                  className="inline-flex items-center gap-1.5 bg-emerald-600 text-white px-4 py-2 rounded-full text-xs font-black hover:bg-emerald-700"
+                >
                   Schedule Session
-                </Btn>
+                </button>
               )}
               {selected.status === "Scheduled" && (
-                <Btn size="sm" variant="amber" onClick={() => updateStatus(selected._id, "Done")}>
+                <button
+                  onClick={() => updateStatus(selected._id, "Done")}
+                  className="inline-flex items-center gap-1.5 bg-amber-500 text-white px-4 py-2 rounded-full text-xs font-black hover:bg-amber-600"
+                >
                   Mark Done
-                </Btn>
+                </button>
               )}
             </div>
           </div>
