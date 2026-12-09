@@ -3,12 +3,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search, Building2, Briefcase, SlidersHorizontal, ArrowRight, ShieldCheck,
-  Video, MessageSquare, BadgeCheck, Users, HelpCircle, Sparkles, X, MapPin,
+  Video, MessageSquare, BadgeCheck, Users, X, MapPin,
   Globe, IndianRupee,
 } from "lucide-react";
 import { FALLBACK_MENTORS, fetchMentors, initials } from "../../lib/mentorsData";
 
-const HERO_IMAGE = null;
+const HERO_IMAGE = "/pages-assets/mentor%20(1).png";
 
 const EXPERTISE = ["Campus Life", "Academic Life", "Internship", "SAT/Interview", "Placements", "Hostel Life"];
 
@@ -279,27 +279,13 @@ export default function MentorsPage() {
 
           {/* Illustration + preview cards */}
           <div className="relative mt-14 lg:mt-10 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-10 lg:gap-6 lg:min-h-[480px]">
-            <div className="relative w-60 h-68 lg:w-68 lg:h-[380px] lg:mt-14 shrink-0">
-              {HERO_IMAGE ? (
-                <img src={HERO_IMAGE} alt="Student choosing a mentor" className="w-full h-full object-contain" />
-              ) : (
-                <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-[#2667ff]/10 to-[#3f8efc]/10 border-2 border-white shadow-xl flex items-center justify-center">
-                  <Users size={84} className="text-[#2667ff]/25" />
-                </div>
-              )}
-              {[
-                { s: 50, pos: "-top-6 left-14", d: "0s" },
-                { s: 34, pos: "top-4 -left-2", d: "0.8s" },
-                { s: 32, pos: "top-8 right-4", d: "1.6s" },
-              ].map((q, i) => (
-                <HelpCircle
-                  key={i}
-                  size={q.s}
-                  style={{ animationDelay: q.d }}
-                  className={`float-soft absolute ${q.pos} text-[#2667ff]/50`}
-                />
-              ))}
-              <Sparkles size={16} className="absolute top-0 right-16 text-[#2667ff]/40" />
+            <div className="relative w-64 h-[360px] lg:w-80 lg:h-[440px] lg:mt-4 shrink-0 flex items-end justify-center">
+              <div className="pointer-events-none absolute bottom-2 w-[70%] h-6 rounded-full bg-[#2667ff]/15 blur-xl" />
+              <img
+                src={HERO_IMAGE}
+                alt="Verified senior mentor"
+                className="relative z-10 w-full h-full object-contain drop-shadow-[0_22px_36px_rgba(38,103,255,0.16)]"
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 w-full max-w-4xl text-left relative">

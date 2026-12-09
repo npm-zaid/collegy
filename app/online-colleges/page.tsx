@@ -346,11 +346,16 @@ export default function OnlineCollegesPage() {
             </form>
           </div>
 
-          {/* Right: illustration stage */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto w-full max-w-[460px] aspect-[4/5] rounded-[3rem] overflow-hidden border-2 border-white shadow-2xl bg-gradient-to-br from-[#2667ff] to-cyan-400 flex items-center justify-center">
-              <Laptop size={140} className="text-white/20" />
-              <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(#fff 0.5px, transparent 0.5px)", backgroundSize: "20px 20px" }} />
+          {/* Right: free-standing 3D illustration stage */}
+          <div className="lg:col-span-5 relative flex items-end justify-center pt-4">
+            <div className="relative mx-auto w-full max-w-[460px] flex items-end justify-center">
+              <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-cyan-400/12 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-2 w-[74%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
+              <img
+                src="/pages-assets/online-col%20(1).png"
+                alt="Students learning online with laptop and tablet"
+                className="relative z-10 w-full h-auto max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+              />
             </div>
             <div style={{ animationDelay: "0s" }} className="float-card absolute top-[8%] left-[-4%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
               <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center"><ShieldCheck size={18} className="text-white" /></div>

@@ -243,31 +243,47 @@ export default function StudyAbroadPage() {
             </div>
           </div>
 
-          {/* bento mosaic */}
-          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-            <div style={{ animationDelay: "0s" }} className={`float-card col-span-2 ${Dark} p-7`}>
-              <Dots />
-              <div className="relative z-10">
-                <div className="flex -space-x-2 mb-5">
-                  {COUNTRIES.slice(0, 6).map((c) => (
-                    <span key={c.id} className="w-10 h-10 rounded-full bg-zinc-800 border-2 border-zinc-900 flex items-center justify-center text-lg">{c.flag}</span>
-                  ))}
-                  <span className="w-10 h-10 rounded-full bg-[#2667ff] border-2 border-zinc-900 flex items-center justify-center text-[10px] font-black">+{COUNTRIES.length - 6}</span>
-                </div>
-                <p className="text-5xl font-black italic tracking-tighter leading-none">{COUNTRIES.length} <span className="text-[#2667ff]">destinations</span></p>
-                <p className="text-[9px] font-black uppercase tracking-[0.25em] text-zinc-500 mt-3">compared on cost, work rights & visa</p>
+          {/* Right: free-standing 3D illustration stage with floating badges */}
+          <div className="lg:col-span-5 relative flex items-end justify-center pt-4">
+            <div className="relative mx-auto w-full max-w-[470px] flex items-end justify-center">
+              <div className="pointer-events-none absolute top-8 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-2 w-[76%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
+              <img
+                src="/pages-assets/study-abroad%20(1).png"
+                alt="Study abroad destinations, passport and globe"
+                className="relative z-10 w-full h-auto max-h-[510px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+              />
+            </div>
+
+            <div style={{ animationDelay: "0s" }} className="float-card absolute top-[6%] left-[-4%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
+              <div className="w-10 h-10 rounded-xl bg-[#2667ff] flex items-center justify-center text-white"><Globe2 size={18} /></div>
+              <div className="leading-tight">
+                <p className="text-sm font-black text-zinc-900 uppercase italic">{COUNTRIES.length} Destinations</p>
+                <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Cost, work &amp; visa</p>
               </div>
             </div>
-            <div style={{ animationDelay: "1s" }} className={`float-card ${White} p-6 flex flex-col gap-3`}>
-              <div className="w-10 h-10 rounded-xl bg-[#2667ff] flex items-center justify-center"><Sparkles size={18} className="text-white" /></div>
-              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-zinc-400">Match quiz</p>
-              <p className="text-xl font-black italic text-zinc-900 leading-tight">60 seconds</p>
+
+            <div style={{ animationDelay: "1.2s" }} className="float-card absolute bottom-[12%] left-[-6%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
+              <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-white"><Sparkles size={18} /></div>
+              <div className="leading-tight">
+                <p className="text-sm font-black text-zinc-900 uppercase italic">60 Seconds</p>
+                <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Country match quiz</p>
+              </div>
             </div>
-            <div style={{ animationDelay: "2s" }} className="float-card rounded-[3rem] p-6 flex flex-col gap-3 bg-gradient-to-br from-[#2667ff] to-[#3f8efc] text-white shadow-xl shadow-blue-200">
-              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center"><Users size={18} /></div>
-              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-white/70">Free 1:1</p>
-              <p className="text-xl font-black italic leading-tight">Talk to seniors</p>
-            </div>
+
+            <Link
+              href="/mentors"
+              style={{ animationDelay: "2.1s" }}
+              className="float-card group/btn absolute bottom-4 right-3 sm:bottom-auto sm:top-[48%] sm:right-[-6%] z-20 flex items-center gap-3 bg-zinc-900 overflow-hidden rounded-[1.5rem] pl-3 pr-5 py-3 border-2 border-[#2667ff]/40 shadow-2xl"
+            >
+              <div className="absolute inset-0 w-0 bg-[#2667ff] transition-all duration-500 group-hover/btn:w-full" />
+              <span className="relative z-10 w-10 h-10 rounded-xl bg-[#2667ff] group-hover/btn:bg-white/20 flex items-center justify-center transition-colors"><Users size={18} className="text-white" /></span>
+              <span className="relative z-10 leading-tight">
+                <span className="block text-sm font-black text-white uppercase italic">Free 1:1</span>
+                <span className="block text-[8px] font-black uppercase tracking-widest text-zinc-400 group-hover/btn:text-white/80">Talk to seniors</span>
+              </span>
+              <ArrowRight size={14} className="relative z-10 text-white" />
+            </Link>
           </div>
         </section>
 

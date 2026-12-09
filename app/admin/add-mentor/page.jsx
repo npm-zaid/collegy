@@ -15,6 +15,10 @@ import {
   RiSaveLine,
   RiCheckLine,
   RiVideoLine,
+  RiCalendarLine,
+  RiTimeLine,
+  RiAddLine,
+  RiCloseLine,
 } from "react-icons/ri";
 import { PageHeader, Btn, ToastProvider, useToast } from "../../../admin-compo/AdminUi";
 import { getToken } from "../../../lib/auth";
@@ -83,6 +87,47 @@ function SectionHeading({ icon: Icon, title, subtitle, tint = "bg-[#EEF3FF] text
   );
 }
 
+const PRESET_TIMES = [
+  { label: "10:00 AM", value: "10:00" },
+  { label: "12:00 PM", value: "12:00" },
+  { label: "03:00 PM", value: "15:00" },
+  { label: "05:00 PM", value: "17:00" },
+  { label: "07:00 PM", value: "19:00" },
+  { label: "09:00 PM", value: "21:00" },
+];
+
+function getTomorrowDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function groupSlotsByDate(slots = []) {
+  const map = new Map();
+  slots.forEach((iso) => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return;
+    const key = d.toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+    if (!map.has(key)) map.set(key, { key, ts: d.getTime(), items: [] });
+    map.get(key).items.push({
+      iso,
+      label: d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }),
+      ts: d.getTime(),
+    });
+  });
+  return Array.from(map.values())
+    .sort((a, b) => a.ts - b.ts)
+    .map((g) => ({ ...g, items: g.items.sort((a, b) => a.ts - b.ts) }));
+}
+
 function AddMentorContent() {
   const router = useRouter();
   const params = useSearchParams();
@@ -94,6 +139,8 @@ function AddMentorContent() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [slotDate, setSlotDate] = useState(getTomorrowDateStr);
+  const [slotTime, setSlotTime] = useState("17:00");
 
   const [form, setForm] = useState({
     name: "",
@@ -103,6 +150,7 @@ function AddMentorContent() {
     year: "2nd Year",
     languages: "English, Hindi",
     expertise: [],
+    slots: [],
     about: "",
     quote: "",
     price15: 59,
@@ -134,6 +182,7 @@ function AddMentorContent() {
             year: m.year || "2nd Year",
             languages: (m.languages || []).join(", "),
             expertise: m.expertise || [],
+            slots: m.slots || [],
             about: m.about || "",
             quote: m.quote || "",
             price15: m.price15 ?? 59,
@@ -184,10 +233,52 @@ function AddMentorContent() {
     }));
   };
 
+  const addSlot = (dateStr = slotDate, timeStr = slotTime) => {
+    if (!dateStr || !timeStr) {
+      toast("Pick both a date and time", "warning");
+      return;
+    }
+    const d = new Date(`${dateStr}T${timeStr}:00`);
+    if (isNaN(d.getTime())) {
+      toast("Invalid date or time", "warning");
+      return;
+    }
+    const iso = d.toISOString();
+    setForm((f) => {
+      if (f.slots.includes(iso)) return f;
+      return {
+        ...f,
+        slots: [...f.slots, iso].sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
+      };
+    });
+  };
+
+  const addQuickWeekSlots = () => {
+    const setIds = new Set(form.slots);
+    const base = new Date();
+    for (let i = 1; i <= 7; i++) {
+      for (const hour of [17, 19]) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        d.setHours(hour, 0, 0, 0);
+        setIds.add(d.toISOString());
+      }
+    }
+    setForm((f) => ({
+      ...f,
+      slots: Array.from(setIds).sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
+    }));
+    toast("Added next 7 days (5 PM & 7 PM)", "success");
+  };
+
+  const removeSlot = (iso) => {
+    setForm((f) => ({ ...f, slots: f.slots.filter((s) => s !== iso) }));
+  };
+
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
-    if (!form.name.trim() || !form.college.trim()) {
-      toast("Full Name and College are required", "warning");
+    if (!form.name.trim() || !form.college.trim() || !form.email.trim()) {
+      toast("Full Name, Mentor Email, and College are required", "warning");
       return;
     }
     setSaving(true);
@@ -295,12 +386,13 @@ function AddMentorContent() {
                   placeholder="2nd Year"
                 />
               </Field>
-              <Field label="Mentor Email (Calendar Invites & Reminders)" full>
+              <Field label="Mentor Email * (Booking Confirmations & Invites)" full>
                 <Input
                   type="email"
                   value={form.email}
                   onChange={(e) => set("email", e.target.value)}
                   placeholder="mentor@college.edu"
+                  required
                 />
               </Field>
               <Field label="College *">
@@ -417,7 +509,144 @@ function AddMentorContent() {
             </div>
           </div>
 
-          {/* Card 4: Media URLs & Card Theme */}
+          {/* Card 4: Available Dates & Timings */}
+          <div className="mentor-form-card bg-white rounded-[24px] border border-slate-200/75 shadow-[0_8px_28px_rgba(15,23,42,0.03)] p-5 sm:p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#EEF3FF] text-[#2667ff] flex items-center justify-center shrink-0">
+                  <RiCalendarLine size={18} />
+                </div>
+                <div>
+                  <h2 className="text-[15px] font-bold text-[#181A1F] leading-tight">
+                    Available Dates &amp; Timings
+                  </h2>
+                  <p className="text-[12px] text-slate-400 mt-0.5">
+                    Pick dates and session start times shown on the booking page
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={addQuickWeekSlots}
+                  className="px-3.5 py-2 rounded-full bg-[#EEF3FF] hover:bg-[#2667ff] text-[#2667ff] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  + Next 7 Days (5 &amp; 7 PM)
+                </button>
+                {form.slots.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => set("slots", [])}
+                    className="px-3 py-2 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] font-bold transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+              <div className="md:col-span-5">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5">
+                  Select Date
+                </label>
+                <input
+                  type="date"
+                  value={slotDate}
+                  onChange={(e) => setSlotDate(e.target.value)}
+                  className="w-full h-11 bg-[#F7F8FB] border border-slate-200/80 rounded-xl px-4 text-[13px] font-medium text-[#181A1F] focus:outline-none focus:border-[#2667ff] focus:bg-white transition-all"
+                />
+              </div>
+              <div className="md:col-span-4">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-1.5">
+                  Select Time
+                </label>
+                <input
+                  type="time"
+                  value={slotTime}
+                  onChange={(e) => setSlotTime(e.target.value)}
+                  className="w-full h-11 bg-[#F7F8FB] border border-slate-200/80 rounded-xl px-4 text-[13px] font-medium text-[#181A1F] focus:outline-none focus:border-[#2667ff] focus:bg-white transition-all"
+                />
+              </div>
+              <div className="md:col-span-3">
+                <button
+                  type="button"
+                  onClick={() => addSlot()}
+                  className="w-full h-11 rounded-full bg-[#181A1F] hover:bg-[#2667ff] text-white text-[12px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RiAddLine size={15} /> Add Slot
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400 mb-2">
+                Quick-Add Time for Selected Date
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {PRESET_TIMES.map((t) => {
+                  const candidate = slotDate ? new Date(`${slotDate}T${t.value}:00`) : null;
+                  const iso = candidate && !isNaN(candidate.getTime()) ? candidate.toISOString() : "";
+                  const exists = iso ? form.slots.includes(iso) : false;
+                  return (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => (exists ? removeSlot(iso) : addSlot(slotDate, t.value))}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                        exists
+                          ? "bg-[#2667ff] text-white shadow-sm"
+                          : "bg-[#F7F8FB] border border-slate-200/80 text-slate-600 hover:border-[#2667ff]/40 hover:text-[#2667ff]"
+                      }`}
+                    >
+                      <RiTimeLine size={12} /> {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {form.slots.length > 0 ? (
+              <div className="bg-[#F7F8FB] rounded-2xl border border-slate-200/70 p-4 space-y-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                  Scheduled Slots ({form.slots.length})
+                </p>
+                <div className="space-y-2.5">
+                  {groupSlotsByDate(form.slots).map((group) => (
+                    <div key={group.key} className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <span className="text-[12px] font-bold text-[#181A1F] sm:w-40 shrink-0">
+                        {group.key}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.items.map((item) => (
+                          <span
+                            key={item.iso}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-[11px] font-bold text-[#181A1F] shadow-xs"
+                          >
+                            {item.label}
+                            <button
+                              type="button"
+                              onClick={() => removeSlot(item.iso)}
+                              className="text-slate-400 hover:text-rose-500 transition-colors cursor-pointer"
+                              aria-label="Remove slot"
+                            >
+                              <RiCloseLine size={13} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#F7F8FB] rounded-2xl border border-dashed border-slate-200 px-4 py-3 text-[12px] text-slate-400 font-medium">
+                No custom slots added yet — students will see default 14-day timings unless you add dates &amp; timings here.
+              </div>
+            )}
+          </div>
+
+          {/* Card 5: Media URLs & Card Theme */}
           <div className="mentor-form-card bg-white rounded-[24px] border border-slate-200/75 shadow-[0_8px_28px_rgba(15,23,42,0.03)] p-5 sm:p-6 space-y-5">
             <SectionHeading
               icon={RiImageAddLine}
@@ -567,8 +796,9 @@ function AddMentorContent() {
             <div className="space-y-2">
               {[
                 { label: "Name & College *", done: Boolean(form.name.trim() && form.college.trim()) },
-                { label: "Mentor Email", done: Boolean(form.email.trim()) },
+                { label: "Mentor Email *", done: Boolean(form.email.trim()) },
                 { label: "Expertise Selected", done: form.expertise.length > 0 },
+                { label: "Dates & Timings", done: form.slots.length > 0 },
                 { label: "UPI ID Set", done: Boolean(form.upiId.trim()) },
               ].map((item) => (
                 <div

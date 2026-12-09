@@ -305,32 +305,17 @@ export default function Hero() {
             className="w-full h-full rounded-full object-cover ring-2 ring-white shadow-xl" /> */}
         </div>
 
-        {/* RIGHT 0 — Latest News trigger */}
+        {/* RIGHT 0 — Bubble student avatar */}
         <div
           ref={el => { rightRefs.current[0] = el; }}
-          className="absolute block z-20 will-change-transform -rotate-4 sm:top-[18%] top-[10%] right-[5%] "
-         
+          className="absolute block z-20 will-change-transform rotate-2 sm:top-[13%] top-[8%] right-[4%]"
         >
           <SoundWrapper>
-            <img className="md:w-[8vw] w-[15vw] drop-shadow-xl drop-shadow-black/30" src="https://framerusercontent.com/images/iDma5TKwdehxlWmrAQNAlFsuVAA.png" alt="" />
-          {/* <button
-            onClick={() => { setNewsOpen(p => !p); setSidebarOpen(false); }}
-            onMouseEnter={hoverIn} onMouseLeave={hoverOut}
-            className="relative flex items-center gap-2.5 bg-white rounded-2xl px-4 py-3 shadow-xl border border-indigo-100 cursor-pointer"
-          >
-            <span className="absolute -top-1 -right-1 w-4 h-4">
-              <span className="pulse-ring absolute inset-0 rounded-full bg-orange-400" />
-              <span className="absolute inset-0.5 rounded-full bg-orange-400" />
-            </span>
-            <span className="text-xl">📰</span>
-            <div className="text-left">
-              <div className="text-xs font-bold text-gray-800">Latest News</div>
-              <div className="text-[10px] text-gray-400">{ALL_NEWS.length} new updates</div>
-            </div>
-            <svg width="14" height="14" fill="none" stroke="#6366f1" strokeWidth="2.5" viewBox="0 0 24 24">
-              <path d="m9 18 6-6-6-6"/>
-            </svg>
-          </button> */}
+            <img
+              className="md:w-[10vw] w-[20vw] max-w-[165px] object-contain drop-shadow-xl drop-shadow-black/25"
+              src="/pages-assets/bubble-char-female%20(1).png"
+              alt="Student thinking about college"
+            />
           </SoundWrapper>
         </div>
 

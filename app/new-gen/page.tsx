@@ -20,7 +20,7 @@ const initials = (name = "") =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 // Optional: drop your illustration in /public and set the path here.
-const HERO_IMAGE = '/miles-2.png'; // e.g. "/newgen-hero.png"
+const HERO_IMAGE = "/pages-assets/new-gen-col%20(1).png";
 
 // Route of the mentors page ("Choose. Connect. Grow.")
 const MENTORS_ROUTE = "/mentors";
@@ -325,17 +325,16 @@ export default function NewGenPage() {
             </div>
           </div>
 
-          {/* Right: illustration stage with floating logo cards */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto w-full max-w-[480px] aspect-[4/5] rounded-[3rem] overflow-hidden border-2 border-white shadow-2xl bg-gradient-to-br from-[#2667ff]/10 via-white to-[#3f8efc]/10">
-              {HERO_IMAGE ? (
-                <img src='/miles-2.png' alt="Students comparing colleges" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#2667ff] to-[#3f8efc]">
-                  <GraduationCap size={120} className="text-white/20" />
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+          {/* Right: free-standing 3D illustration stage with floating pills */}
+          <div className="lg:col-span-5 relative flex items-end justify-center pt-4">
+            <div className="relative mx-auto w-full max-w-[460px] flex items-end justify-center">
+              <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-2 w-[72%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
+              <img
+                src={HERO_IMAGE}
+                alt="Students exploring new-gen AI and tech colleges"
+                className="relative z-10 w-full h-auto max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+              />
             </div>
 
             {FLOATERS.map((f) => (

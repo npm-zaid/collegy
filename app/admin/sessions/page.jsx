@@ -13,6 +13,8 @@ import {
   RiRefund2Line,
   RiRefreshLine,
   RiShieldCheckLine,
+  RiMailCheckLine,
+  RiMailCloseLine,
 } from "react-icons/ri";
 import { StatCard } from "../../../admin-compo/AdminUi";
 import { getToken } from "../../../lib/auth";
@@ -39,6 +41,7 @@ const TABS = [
 
 export default function AdminSessionsPage() {
   const listRef = useRef(null);
+  const emailOverridesRef = useRef(new Map());
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("all");
@@ -46,7 +49,7 @@ export default function AdminSessionsPage() {
 
   const showToast = (msg, ok = true) => {
     setToast({ msg, ok });
-    setTimeout(() => setToast(null), 3500);
+    setTimeout(() => setToast(null), 4500);
   };
 
   const load = useCallback(async () => {
@@ -56,7 +59,11 @@ export default function AdminSessionsPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const json = await res.json();
-      setSessions(json.data || []);
+      const rows = (json.data || []).map((row) => {
+        const override = emailOverridesRef.current.get(row._id);
+        return override ? { ...row, emailNotifications: override } : row;
+      });
+      setSessions(rows);
     } catch { showToast("Failed to load sessions", false); }
     setLoading(false);
   }, []);
@@ -108,7 +115,26 @@ export default function AdminSessionsPage() {
     });
     const json = await res.json();
     if (json.success) {
-      showToast(successMsg);
+      if (body.status === "confirmed") {
+        const mail = json.emailNotifications || json.data?.emailNotifications;
+        if (mail && (mail.studentSent || mail.mentorSent)) {
+          emailOverridesRef.current.set(id, mail);
+        }
+        if (mail?.studentSent && mail?.mentorSent) {
+          showToast("Approved & booked! Confirmation emails sent to student & mentor.");
+        } else if (mail?.studentSent) {
+          showToast("Approved & booked! Student emailed; mentor email missing or failed.", false);
+        } else if (mail?.mentorSent) {
+          showToast("Approved & booked! Mentor emailed; student email missing or failed.", false);
+        } else {
+          showToast(
+            `Approved & Meet created, but emails not sent (${mail?.lastError || "set SMTP_PASS for finalebeacon@gmail.com"}).`,
+            false
+          );
+        }
+      } else {
+        showToast(successMsg);
+      }
       load();
     } else {
       showToast(json.message || "Update failed", false);
@@ -243,11 +269,32 @@ export default function AdminSessionsPage() {
                           <RiRefund2Line size={11} /> Refund: {s.refundStatus.replace("_", " ")}
                         </span>
                       )}
+                      {(s.status === "confirmed" || s.status === "completed") && s.emailNotifications && (
+                        s.emailNotifications.studentSent && s.emailNotifications.mentorSent ? (
+                          <span
+                            title="Confirmation emails sent to both student and mentor"
+                            className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          >
+                            <RiMailCheckLine size={11} /> Emails Sent
+                          </span>
+                        ) : (
+                          <span
+                            title={s.emailNotifications.lastError || "Emails pending configuration or missing address"}
+                            className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200"
+                          >
+                            <RiMailCloseLine size={11} />{" "}
+                            {s.emailNotifications.studentSent || s.emailNotifications.mentorSent
+                              ? "Partial Email"
+                              : "Email Not Sent"}
+                          </span>
+                        )
+                      )}
                     </div>
                     <p className="text-sm text-slate-500 mt-1">
                       <span className="font-bold text-slate-700">{s.studentName || "Checkout in progress"}</span>
                       {s.studentEmail && ` · ${s.studentEmail}`}
                       {s.studentPhone && ` · ${s.studentPhone}`}
+                      {(s.mentorEmail || s.mentor?.email) && ` · Mentor: ${s.mentorEmail || s.mentor?.email}`}
                     </p>
                     {(s.upiId || s.utrNumber) && (
                       <p className="text-xs text-[#2667ff] font-bold mt-1">
@@ -294,7 +341,7 @@ export default function AdminSessionsPage() {
                             updateStatus(
                               s._id,
                               { status: "confirmed" },
-                              "Payment verified! Meet link generated & sent."
+                              "Approved & booked!"
                             )
                           }
                           className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
@@ -322,6 +369,20 @@ export default function AdminSessionsPage() {
                     )}
                     {s.status === "confirmed" && (
                       <>
+                        {(!s.emailNotifications?.studentSent || !s.emailNotifications?.mentorSent) && (
+                          <button
+                            onClick={() =>
+                              updateStatus(
+                                s._id,
+                                { status: "confirmed", resendEmails: true },
+                                "Confirmation emails resent!"
+                              )
+                            }
+                            className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors"
+                          >
+                            <RiMailCheckLine size={12} /> Resend Mail
+                          </button>
+                        )}
                         <button
                           onClick={() => sendReminder(s._id)}
                           className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-xl bg-[#EEF3FF] text-[#2667ff] hover:bg-blue-100 transition-colors"
