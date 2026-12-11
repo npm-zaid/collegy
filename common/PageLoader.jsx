@@ -106,12 +106,13 @@ function easeInOutQuad(t) {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
-function tweenUniform(uniform, from, to, duration, onComplete) {
+function tweenUniform(uniform, from, to, duration, { onProgress, onComplete } = {}) {
   const start = performance.now();
   function step(now) {
     const elapsed = now - start;
     const t = Math.min(elapsed / duration, 1);
     uniform.value = from + (to - from) * easeInOutQuad(t);
+    if (onProgress) onProgress(t);
     if (t < 1) requestAnimationFrame(step);
     else if (onComplete) onComplete();
   }
@@ -131,6 +132,7 @@ export default function PageLoader({
   const revealedRef = useRef(false);
   const rafRef = useRef(null);
   const [isDone, setIsDone] = useState(hasLoadedOnce);
+  const [revealContent, setRevealContent] = useState(hasLoadedOnce);
 
   useEffect(() => {
     if (hasLoadedOnce || isDone) return;
@@ -138,67 +140,100 @@ export default function PageLoader({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
+    let renderer;
+    let geometry;
+    let material;
 
-    const uniforms = {
-      uTransition: { value: 0.0 },
-      uResolution: { value: new THREE.Vector2(1, 1) },
-      uTime: { value: 0.0 },
-      uBorderColor: { value: new THREE.Color(borderColor) },
-    };
-    uniformsRef.current = uniforms;
-
-    const geometry = new THREE.PlaneGeometry(2, 2);
-    const material = new THREE.ShaderMaterial({
-      vertexShader,
-      fragmentShader,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-    });
-    scene.add(new THREE.Mesh(geometry, material));
-
-    const setSize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setSize(w, h, false);
+    try {
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      uniforms.uResolution.value.set(w, h);
-    };
-    setSize();
-    window.addEventListener("resize", setSize);
+      renderer.setClearColor(0x000000, 0);
 
-    const clock = new THREE.Clock();
-    const tick = () => {
-      uniforms.uTime.value = clock.getElapsedTime();
+      const uniforms = {
+        uTransition: { value: 0.0 },
+        uResolution: { value: new THREE.Vector2(1, 1) },
+        uTime: { value: 0.0 },
+        uBorderColor: { value: new THREE.Color(borderColor) },
+      };
+      uniformsRef.current = uniforms;
+
+      geometry = new THREE.PlaneGeometry(2, 2);
+      material = new THREE.ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        uniforms,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+      });
+      scene.add(new THREE.Mesh(geometry, material));
+
+      const setSize = () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        uniforms.uResolution.value.set(w, h);
+      };
+      setSize();
+      window.addEventListener("resize", setSize);
+
+      // Render first solid black frame synchronously before clearing CSS fallback backdrop
       renderer.render(scene, camera);
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    tick();
+      if (loaderRef.current) {
+        loaderRef.current.style.backgroundColor = "transparent";
+      }
 
-    return () => {
-      window.removeEventListener("resize", setSize);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-    };
+      const clock = new THREE.Clock();
+      const tick = () => {
+        uniforms.uTime.value = clock.getElapsedTime();
+        renderer.render(scene, camera);
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      tick();
+
+      return () => {
+        window.removeEventListener("resize", setSize);
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        geometry?.dispose();
+        material?.dispose();
+        renderer?.dispose();
+      };
+    } catch {
+      // Fallback: leave uniformsRef null so the reveal effect completes without WebGL
+      return undefined;
+    }
   }, [borderColor, isDone]);
 
   useEffect(() => {
     if (hasLoadedOnce || isDone) return;
 
     const timer = setTimeout(() => {
-      if (revealedRef.current || !uniformsRef.current) return;
+      if (revealedRef.current) return;
       revealedRef.current = true;
-      tweenUniform(uniformsRef.current.uTransition, 0, 1, 2200, () => {
+
+      if (!uniformsRef.current) {
         hasLoadedOnce = true;
+        setRevealContent(true);
         setIsDone(true);
+        return;
+      }
+
+      let contentShown = false;
+      tweenUniform(uniformsRef.current.uTransition, 0, 1, 1650, {
+        onProgress: (t) => {
+          if (!contentShown && t >= 0.12) {
+            contentShown = true;
+            setRevealContent(true);
+          }
+        },
+        onComplete: () => {
+          hasLoadedOnce = true;
+          setRevealContent(true);
+          setIsDone(true);
+        },
       });
     }, autoRevealDelay);
 
@@ -210,7 +245,13 @@ export default function PageLoader({
       {!isDone && (
         <div
           ref={loaderRef}
-          style={{ position: "fixed", inset: 0, zIndex: 9999, pointerEvents: "none" }}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9999,
+            pointerEvents: "none",
+            backgroundColor: "#000000",
+          }}
           aria-hidden="true"
         >
           <canvas
@@ -219,7 +260,7 @@ export default function PageLoader({
           />
         </div>
       )}
-      {children}
+      {revealContent ? children : <div className="min-h-screen bg-black" aria-hidden="true" />}
     </>
   );
 }
