@@ -14,10 +14,7 @@ const videos = [
     id: 1,
     videoUrl: "/assets/vid1.mp4",
   },
-  {
-    id: 2,
-    videoUrl: "/assets/vid2.mp4",
-  },
+ 
   {
     id: 3,
     videoUrl: "/assets/vid3.mp4",
@@ -29,7 +26,28 @@ const videos = [
    {
     id: 5,
     videoUrl: "/assets/vid5.mp4",
-  }
+    
+  },
+   {
+    id: 6,
+    videoUrl: "/assets/Abhishhek.mp4",
+    
+  },
+  {
+    id: 7,
+    videoUrl: "/assets/Aastha Prajapati .mp4",
+    
+  },
+  {
+    id: 8,
+    videoUrl: "/assets/Cabin Crew.mp4",
+    
+  },
+   {
+    id: 2,
+    videoUrl: "/assets/vid2.mp4",
+  },
+
 ];
 
 const VideoReviews = () => {

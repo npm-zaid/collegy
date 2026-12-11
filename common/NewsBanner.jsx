@@ -1,92 +1,64 @@
 'use client'
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
 
 const UPDATES = [
-  "🔴 NEW  JEE Main 2025 Session 2 Registration Now Open",
-  "🔴 NEW  NEET-UG 2025 Admit Card Released — Download Now",
-  "🔴 NEW  CUET (UG) 2026 Important Update for Aspirants",
-  "🔴 NEW  Download Model Answer Key for JEE Main Jan Session",
-  "🔴 NEW  NIRF Rankings 2025 — IIT Bombay Retains #1 Spot",
-  "🔴 NEW  CAT 2025 Registration Begins — Apply Before Deadline",
-  "🔴 NEW  Scholarship Portal Now Open for SC/ST Students",
+  "JEE Main 2025 Session 2 registration is now open",
+  "NEET-UG 2025 admit card released. Download now",
+  "CUET (UG) 2026: important update for aspirants",
+  "Download the model answer key for the JEE Main Jan session",
+  "NIRF Rankings 2025: IIT Bombay retains the #1 spot",
+  "CAT 2025 registration begins. Apply before the deadline",
+  "Scholarship portal now open for SC/ST students",
 ];
 
 export default function NewsBanner() {
-  const trackRef = useRef(null);
-  const bannerRef = useRef(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(bannerRef.current, {
-        opacity: 0,
-        y: -20,
-        duration: 0.6,
-        ease: "power3.out",
-      });
-    });
-    return () => ctx.revert();
-  }, []);
-
-  const handleMouseEnter = () => {
-    if (trackRef.current) {
-      gsap.to(trackRef.current, { timeScale: 0, duration: 0.4, ease: "power2.out" });
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (trackRef.current) {
-      gsap.to(trackRef.current, { timeScale: 1, duration: 0.4, ease: "power2.in" });
-    }
-  };
-
   return (
     <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&display=swap');
 
-        @keyframes marquee-scroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
+        @keyframes nb-scroll { to { transform: translateX(-50%); } }
+        @keyframes nb-drop   { from { transform: translateY(-100%); } to { transform: none; } }
+        @keyframes nb-ping   { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2.8); opacity: 0; } }
 
-        .marquee-track {
-          display: flex;
-          width: max-content;
-          animation: marquee-scroll 35s linear infinite;
-        }
+        .nb-wrap  { animation: nb-drop .6s cubic-bezier(.16,1,.3,1) both; }
+        .nb-track { display: flex; width: max-content; animation: nb-scroll 45s linear infinite; }
+        .nb-wrap:hover .nb-track,
+        .nb-wrap:focus-within .nb-track { animation-play-state: paused; }
+        .nb-ping  { animation: nb-ping 1.8s ease-out infinite; }
 
-        .marquee-track:hover {
-          animation-play-state: paused;
+        @media (prefers-reduced-motion: reduce) {
+          .nb-track, .nb-wrap, .nb-ping { animation: none; }
+          .nb-track { overflow-x: auto; }
         }
       `}</style>
 
       <div
-        ref={bannerRef}
-        className="relative overflow-hidden py-2 bg-[rgb(38,103,255)]"
-        
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        className="nb-wrap relative overflow-hidden bg-gradient-to-r from-[#1c52e0] via-[#2667ff] to-[#1c52e0] text-white"
+        role="region"
+        aria-label="Latest updates"
       >
-        <div
-          className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to right, rgba(38,103,255,1), transparent)" }}
-        />
-        <div
-          className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to left, rgba(38,103,255,1), transparent)" }}
-        />
+        {/* Fixed label */}
+        <div className="absolute left-0 inset-y-0 z-20 flex items-center gap-2 pl-4 pr-6 bg-gradient-to-r from-[#1c52e0] from-70% to-transparent">
+          <span className="relative flex w-2 h-2">
+            <span className="nb-ping absolute inset-0 rounded-full bg-red-400" />
+            <span className="relative w-2 h-2 rounded-full bg-red-400" />
+          </span>
+          <span className="text-xs font-bold tracking-wide" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
+            Live
+          </span>
+        </div>
 
-        <div ref={trackRef} className="marquee-track cursor-pointer select-none">
+        {/* Right edge fade */}
+        <div className="absolute right-0 inset-y-0 w-16 z-10 pointer-events-none bg-gradient-to-l from-[#1c52e0] to-transparent" />
+
+        <div className="nb-track cursor-default select-none py-2.5 pl-20">
           {[...UPDATES, ...UPDATES].map((text, i) => (
-            <div key={i} className="flex items-center gap-3 px-8 whitespace-nowrap">
-              <span
-                className="text-white text-xs font-semibold tracking-wide"
-                style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
-              >
+            <div key={i} className="flex items-center gap-3 px-6 whitespace-nowrap" aria-hidden={i >= UPDATES.length}>
+              <span className="text-[10px] font-bold bg-white text-[#2667ff] rounded-full px-2 py-0.5">NEW</span>
+              <span className="text-xs font-semibold" style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}>
                 {text}
               </span>
-              <span className="text-white/30 text-sm">|</span>
+              <span className="w-1 h-1 rounded-full bg-white/40 ml-3" />
             </div>
           ))}
         </div>

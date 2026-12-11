@@ -25,11 +25,9 @@ const HERO_IMAGE = "/pages-assets/new-gen-col%20(1).png";
 // Route of the mentors page ("Choose. Connect. Grow.")
 const MENTORS_ROUTE = "/mentors";
 
-const TRENDING = ["Scaler", "Newton", "Vedam", "NIAT"];
-
 const FEATURED_LOGOS = [
-  { name: "Scaler", sub: "School of Technology" },
-  { name: "Vedam", sub: "School of Technology" },
+  { name: "Scaler", sub: "School of Technology", logo: "/assets/new-gen-1.png" },
+  { name: "Vedam", sub: "School of Technology", logo: "/assets/new-gen-2.png" },
   { name: "NIAT", sub: "NxtWave Institute of Advanced Technologies" },
   { name: "ALTA", sub: "School of Technology" },
   { name: "Newton", sub: "School of Technology" },
@@ -37,8 +35,26 @@ const FEATURED_LOGOS = [
 ];
 
 const FLOATERS = [
-  { name: "NIAT", sub: "NxtWave Institute", pos: "top-[6%] left-[-4%]", delay: "0s", tone: "from-[#2667ff] to-[#3f8efc]" },
-  { name: "Scaler", sub: "School of Technology", pos: "bottom-[10%] left-[-8%]", delay: "2.1s", tone: "from-zinc-900 to-zinc-700" },
+  {
+    name: "Vedam School of Technology",
+    src: "/assets/new-gen-2.png",
+    pos: "top-[6%] left-0 lg:left-[-4%]",
+    delay: "0s",
+    dots: [
+      "w-4 h-4 -bottom-2.5 right-7",
+      "w-2 h-2 -bottom-5 right-3.5",
+    ],
+  },
+  {
+    name: "Scaler School of Technology",
+    src: "/assets/new-gen-1.png",
+    pos: "bottom-[10%] left-0 lg:left-[-6%]",
+    delay: "2.1s",
+    dots: [
+      "w-4 h-4 -top-2.5 right-7",
+      "w-2 h-2 -top-5 right-3.5",
+    ],
+  },
 ];
 
 const WHY = [
@@ -245,23 +261,23 @@ export default function NewGenPage() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12 ">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
 
         {/* ══════════════ HERO ══════════════ */}
-        <section className="grid lg:grid-cols-12 gap-12 pt-22 pb-10 items-center">
+        <section className="grid lg:grid-cols-12 gap-8 lg:gap-12 pt-8 sm:pt-12 lg:pt-20 pb-10 items-center">
 
           {/* Left */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 min-w-0">
             <EyebrowBadge icon={Rocket}>New-Gen Colleges</EyebrowBadge>
 
-            <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-[0.95] mb-6">
+            <h1 className="text-[2.35rem] sm:text-5xl md:text-6xl font-black tracking-tighter leading-[0.98] mb-5 sm:mb-6">
               The honest truth about India&apos;s{" "}
               <span className="bg-gradient-to-r from-[#2667ff] via-[#3f8efc] to-[#2667ff] bg-clip-text text-transparent italic">
                 new-gen colleges
               </span>
             </h1>
 
-            <p className="text-zinc-500 text-base lg:text-lg leading-relaxed max-w-xl mb-10 font-medium">
+            <p className="text-zinc-500 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mb-7 sm:mb-10 font-medium">
               <span className="text-zinc-900">Verified student reviews, real placement data, and direct access to students</span>
               {" "}— before you commit.
             </p>
@@ -269,42 +285,28 @@ export default function NewGenPage() {
             {/* Search (design.md §6.9, hero variant) */}
             <form
               onSubmit={(e) => { e.preventDefault(); goExplore(); }}
-              className="flex items-center bg-white rounded-[2rem] pl-6 pr-2 py-2 gap-3 max-w-2xl border-2 border-white shadow-xl ring-1 ring-zinc-100 focus-within:ring-[#2667ff]/30 transition-all"
+              className="flex items-center w-full bg-white rounded-[2rem] pl-4 sm:pl-6 pr-1.5 sm:pr-2 py-1.5 sm:py-2 gap-2 sm:gap-3 max-w-2xl border-2 border-white shadow-xl ring-1 ring-zinc-100 focus-within:ring-[#2667ff]/30 transition-all"
             >
-              <Search size={18} className="text-zinc-400 shrink-0" />
+              <Search size={17} className="text-zinc-400 shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search colleges, courses, or cities…"
-                className="flex-1 bg-transparent outline-none text-base font-bold text-zinc-900 placeholder:text-zinc-400 min-w-0"
+                className="flex-1 bg-transparent outline-none text-sm sm:text-base font-bold text-zinc-900 placeholder:text-zinc-400 min-w-0"
               />
               <button
                 type="submit"
-                className="group/btn relative flex items-center gap-2 bg-[#2667ff] hover:bg-zinc-900 overflow-hidden px-6 py-4 rounded-full text-[10px] font-black uppercase tracking-[0.2em] text-white transition-colors active:scale-95 shadow-lg shadow-blue-100"
+                className="group/btn shrink-0 relative flex items-center gap-1.5 sm:gap-2 bg-[#2667ff] hover:bg-zinc-900 overflow-hidden px-4 sm:px-6 py-3 sm:py-4 rounded-full text-[10px] font-black uppercase tracking-[0.18em] sm:tracking-[0.2em] text-white transition-colors active:scale-95 shadow-lg shadow-blue-100"
               >
                 Explore <ArrowRight size={14} />
               </button>
             </form>
 
-            {/* Trending chips */}
-            {/* <div className="flex items-center gap-2 flex-wrap mt-6">
-              <span className="text-[9px] font-black uppercase tracking-[0.25em] text-zinc-400 mr-1">Trending:</span>
-              {TRENDING.map((t) => (
-                <button
-                  key={t}
-                  onClick={() => goExplore(t)}
-                  className="px-4 py-2 rounded-full bg-white border border-zinc-100 text-[11px] font-black text-zinc-700 shadow-sm hover:border-[#2667ff]/40 hover:text-[#2667ff] hover:shadow-md transition-all active:scale-95"
-                >
-                  {t}
-                </button>
-              ))}
-            </div> */}
-
             {/* Featured marquee */}
-            <div className="mt-12 pt-8 border-t border-zinc-100">
-              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-zinc-400 mb-5">Featured Colleges</p>
+            <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-zinc-100 w-full min-w-0">
+              <p className="text-[9px] font-black uppercase tracking-[0.25em] text-zinc-400 mb-4 sm:mb-5">Featured Colleges</p>
               <div
-                className="overflow-hidden max-w-2xl"
+                className="w-full overflow-hidden max-w-2xl"
                 style={{
                   maskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
                   WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
@@ -312,12 +314,18 @@ export default function NewGenPage() {
               >
                 <div className="marquee-track flex gap-8 w-max">
                   {marquee.map((l, i) => (
-                    <div key={`${l.name}-${i}`} className="flex items-center gap-3 shrink-0 opacity-60 hover:opacity-100 transition-opacity">
-                      <LogoTile name={l.name} size="w-9 h-9" tone="from-zinc-700 to-zinc-500" />
-                      <div className="leading-tight">
-                        <p className="text-sm font-black text-zinc-800 uppercase tracking-tight">{l.name}</p>
-                        <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-widest max-w-[120px] truncate">{l.sub}</p>
-                      </div>
+                    <div key={`${l.name}-${i}`} className="flex items-center gap-3 shrink-0 opacity-75 hover:opacity-100 transition-opacity">
+                      {l.logo ? (
+                        <img src={l.logo} alt={`${l.name} ${l.sub}`} className="h-7 sm:h-8 w-auto object-contain" />
+                      ) : (
+                        <>
+                          <LogoTile name={l.name} size="w-9 h-9" tone="from-zinc-700 to-zinc-500" />
+                          <div className="leading-tight">
+                            <p className="text-sm font-black text-zinc-800 uppercase tracking-tight">{l.name}</p>
+                            <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-widest max-w-[120px] truncate">{l.sub}</p>
+                          </div>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -326,14 +334,14 @@ export default function NewGenPage() {
           </div>
 
           {/* Right: free-standing 3D illustration stage with floating pills */}
-          <div className="lg:col-span-5 relative flex items-end justify-center pt-4">
-            <div className="relative mx-auto w-full max-w-[460px] flex items-end justify-center">
+          <div className="lg:col-span-5 min-w-0 relative flex items-end justify-center pt-2 lg:pt-4">
+            <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[420px] lg:max-w-[460px] flex items-end justify-center">
               <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
               <div className="pointer-events-none absolute bottom-2 w-[72%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
               <img
                 src={HERO_IMAGE}
                 alt="Students exploring new-gen AI and tech colleges"
-                className="relative z-10 w-full h-auto max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+                className="relative z-10 w-full h-auto max-h-[340px] sm:max-h-[430px] lg:max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
               />
             </div>
 
@@ -341,37 +349,39 @@ export default function NewGenPage() {
               <div
                 key={f.name}
                 style={{ animationDelay: f.delay }}
-                className={`float-card absolute ${f.pos} z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl`}
+                className={`float-card absolute ${f.pos} z-20 hidden sm:flex items-center justify-center bg-white/95 backdrop-blur-md rounded-[2.2rem] px-6 py-3.5 border-2 border-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.16)]`}
               >
-                <LogoTile name={f.name} tone={f.tone} />
-                <div className="leading-tight">
-                  <p className="text-sm font-black text-zinc-900 uppercase italic">{f.name}</p>
-                  <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">{f.sub}</p>
-                </div>
+                <img src={f.src} alt={f.name} className="h-9 w-auto max-w-[180px] object-contain" />
+                {f.dots.map((dotClass, idx) => (
+                  <span
+                    key={idx}
+                    className={`pointer-events-none absolute ${dotClass} rounded-full bg-white/95 border border-white shadow-md`}
+                  />
+                ))}
               </div>
             ))}
 
-            {/* Connect button (replaces a floating card) → mentors page */}
+            {/* Connect button → mentors page */}
             <Link
               href={MENTORS_ROUTE}
               style={{ animationDelay: "1.2s" }}
-              className="float-card group/btn absolute bottom-4 right-3 sm:bottom-auto sm:top-[50%] sm:right-[-10%] z-20 flex items-center gap-3 bg-zinc-900 overflow-hidden rounded-[1.5rem] pl-3 pr-5 py-3 border-2 border-[#2667ff]/40 shadow-2xl"
+              className="float-card group/btn absolute bottom-3 right-1 sm:bottom-auto sm:top-[50%] sm:right-0 lg:right-[-6%] z-20 flex items-center gap-2.5 sm:gap-3 bg-zinc-900 overflow-hidden rounded-[1.5rem] pl-2.5 sm:pl-3 pr-4 sm:pr-5 py-2.5 sm:py-3 border-2 border-[#2667ff]/40 shadow-2xl"
             >
               <div className="absolute inset-0 w-0 bg-[#2667ff] transition-all duration-500 group-hover/btn:w-full" />
-              <span className="relative z-10 w-10 h-10 rounded-xl bg-[#2667ff] group-hover/btn:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
-                <Users size={18} className="text-white" />
+              <span className="relative z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#2667ff] group-hover/btn:bg-white/20 flex items-center justify-center shrink-0 transition-colors">
+                <Users size={16} className="text-white" />
                 <span className="absolute -top-1 -right-1 flex w-3 h-3">
                   <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-75 animate-ping" />
                   <span className="relative w-3 h-3 rounded-full bg-emerald-400 border-2 border-zinc-900" />
                 </span>
               </span>
               <span className="relative z-10 leading-tight text-left">
-                <span className="block text-sm font-black text-white uppercase italic tracking-tight">Connect</span>
+                <span className="block text-xs sm:text-sm font-black text-white uppercase italic tracking-tight">Connect</span>
                 <span className="block text-[8px] font-black uppercase tracking-widest text-zinc-400 group-hover/btn:text-white/80 transition-colors">
                   Talk to a senior mentor
                 </span>
               </span>
-              <ArrowRight size={14} className="relative z-10 text-white ml-1" />
+              <ArrowRight size={13} className="relative z-10 text-white ml-0.5 sm:ml-1" />
             </Link>
           </div>
         </section>

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Search, ArrowRight, Wifi, MapPin, Star, ChevronRight, ChevronDown, ShieldCheck, Clock,
   Wallet, Video, Laptop, Award, BadgeCheck, Users, BookOpen, GraduationCap, Briefcase,
-  CheckCircle2, X, Quote, Sparkles, CalendarClock, Globe,
+  CheckCircle2, X, Quote, Globe,
 } from "lucide-react";
 
 // ─── helpers (design.md §10) ──────────────────────────────────────────────────
@@ -21,8 +21,6 @@ const formatFee = (val) => {
 const initials = (name = "") =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 const imgSrc = (v) => (!v ? null : v.startsWith("http") ? v : `${API}/uploads/colleges/${v}`);
-
-const BOOK_ROUTE = "/book-session"; // change if your route differs
 
 // ─── content (placeholder — replace with real data) ───────────────────────────
 const ACCREDITATIONS = [
@@ -110,66 +108,97 @@ function SectionHeader({ eyebrow, title, accent, sub = undefined, tone = "blue" 
   );
 }
 
-function LogoTile({ name, size = "w-12 h-12", cover }) {
-  return (
-    <div className={`${size} rounded-xl bg-gradient-to-br from-cyan-500 to-[#2667ff] flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md overflow-hidden`}>
-      {cover ? <img src={cover} alt="" className="w-full h-full object-cover" /> : initials(name)}
-    </div>
-  );
-}
-
 function CollegeCard({ c, onOpen }) {
   return (
     <div
       onClick={() => onOpen(c)}
-      className="group text-left bg-white p-7 rounded-[2.5rem] border-2 border-white shadow-xl hover:shadow-2xl hover:border-[#2667ff]/20 transition-all duration-300 flex flex-col cursor-pointer"
+      className="group text-left bg-white p-3.5 rounded-[2.2rem] border-2 border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.12)] hover:shadow-[0_20px_42px_-10px_rgba(38,103,255,0.22)] hover:border-[#2667ff]/25 hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer"
     >
-      <div className="flex items-start justify-between mb-5">
-        <LogoTile name={c.name} size="w-14 h-14" cover={c.image} />
-        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-[8px] font-black uppercase tracking-[0.15em] bg-cyan-50 text-cyan-700 border-cyan-200 shadow-sm shadow-cyan-100">
-          <Wifi size={8} /> Online
+      {/* Big Cover Image */}
+      <div className="relative h-44 rounded-[1.6rem] overflow-hidden bg-gradient-to-br from-[#2667ff] to-[#3f8efc] mb-4 shrink-0">
+        {c.image ? (
+          <img
+            src={c.image}
+            alt={c.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center text-white/90 relative">
+            <div
+              className="absolute inset-0 opacity-20"
+              style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+            />
+            <span className="relative text-3xl font-black tracking-tight text-white/30 select-none">
+              {initials(c.name)}
+            </span>
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+
+        {/* Top-left rank & rating badges */}
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          {c.rank !== "-" && (
+            <span className="px-2.5 py-1 rounded-full bg-[#2667ff] text-white text-[10px] font-black shadow-sm">
+              #{c.rank}
+            </span>
+          )}
+          {c.rating && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#181A1F]/80 backdrop-blur-md text-white text-[10px] font-bold">
+              <Star size={10} className="fill-amber-400 text-amber-400" /> {c.rating}
+            </span>
+          )}
+        </div>
+
+        {/* Bottom-left Online pill */}
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[#2667ff] text-[9px] font-black uppercase tracking-[0.14em] shadow-sm">
+          <Wifi size={9} /> Online
         </span>
       </div>
 
-      <div className="flex items-center gap-2 mb-2">
-        {c.rank !== "-" && (
-          <span className="text-[9px] font-black text-zinc-700 bg-white border border-zinc-200 rounded-lg px-2 py-1">#{c.rank}</span>
-        )}
-        <h3 className="text-lg font-black italic uppercase tracking-tight leading-tight text-zinc-900 group-hover:text-[#2667ff] transition-colors line-clamp-2">
+      {/* Card Body */}
+      <div className="px-2 pb-1.5 flex-1 flex flex-col">
+        <h3 className="text-[17px] font-black tracking-tight leading-snug text-zinc-900 group-hover:text-[#2667ff] transition-colors line-clamp-1">
           {c.name}
         </h3>
-      </div>
-      <p className="text-[9px] font-black uppercase tracking-[0.15em] text-zinc-400 flex items-center gap-1 mb-4">
-        <MapPin size={9} /> {c.city}, {c.state}
-      </p>
+        <p className="text-[11px] font-semibold text-zinc-400 flex items-center gap-1 mt-1 mb-3.5 truncate">
+          <MapPin size={11} className="text-[#2667ff] shrink-0" /> {c.city}, {c.state}
+        </p>
 
-      <div className="flex flex-wrap gap-1.5 mb-5">
-        {c.programs.slice(0, 4).map((p) => (
-          <span key={p} className="bg-white border border-zinc-200 text-zinc-500 text-[8px] font-black uppercase tracking-[0.12em] px-2.5 py-1 rounded-lg">{p}</span>
-        ))}
-      </div>
+        {c.programs.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {c.programs.slice(0, 3).map((p) => (
+              <span
+                key={p}
+                className="bg-[#F5F7FF] border border-[#2667ff]/15 text-[#2667ff] text-[10px] font-bold px-2.5 py-1 rounded-full"
+              >
+                {p}
+              </span>
+            ))}
+            {c.programs.length > 3 && (
+              <span className="bg-zinc-100 text-zinc-500 text-[10px] font-bold px-2.5 py-1 rounded-full">
+                +{c.programs.length - 3}
+              </span>
+            )}
+          </div>
+        )}
 
-      <div className="grid grid-cols-2 gap-3 mt-auto pt-5 border-t border-zinc-100">
-        <div className="bg-zinc-50 rounded-xl p-3">
-          <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Annual Fee</p>
-          <p className="text-sm font-black text-zinc-800 mt-1">{c.fee}</p>
-        </div>
-        <div className="bg-zinc-50 rounded-xl p-3">
-          <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Programs</p>
-          <p className="text-sm font-black text-zinc-800 mt-1">{c.programs.length}</p>
-        </div>
-      </div>
+        <div className="mt-auto bg-[#F7F8FB] rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-4 min-w-0">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Annual Fee</p>
+              <p className="text-sm font-black text-zinc-900">{c.fee}</p>
+            </div>
+            <div className="h-6 w-px bg-zinc-200" />
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Programs</p>
+              <p className="text-sm font-black text-zinc-900">{c.programs.length}</p>
+            </div>
+          </div>
 
-      <div className="flex items-center justify-between mt-5">
-        {c.rating ? (
-          <span className="flex items-center gap-1 bg-amber-50 border border-amber-100 px-3 py-1.5 rounded-xl text-[10px] font-black text-amber-700">
-            <Star size={10} className="fill-amber-400 text-amber-400" /> {c.rating}/5
+          <span className="w-9 h-9 rounded-full bg-zinc-900 group-hover:bg-[#2667ff] text-white flex items-center justify-center shrink-0 transition-colors shadow-sm">
+            <ChevronRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
           </span>
-        ) : <span />}
-        <span className="group/btn relative flex items-center gap-1.5 bg-zinc-900 overflow-hidden px-4 py-2.5 rounded-2xl text-[9px] font-black uppercase tracking-[0.2em] text-white">
-          <span className="absolute inset-0 w-0 bg-[#2667ff] transition-all duration-500 group-hover:w-full" />
-          <span className="relative z-10 flex items-center gap-1">Details <ChevronRight size={11} /></span>
-        </span>
+        </div>
       </div>
     </div>
   );
@@ -220,13 +249,13 @@ function ReviewCard({ r }) {
 function Faq({ item, open, onToggle }) {
   return (
     <div className={`bg-white rounded-[2rem] border-2 shadow-md transition-all ${open ? "border-[#2667ff]/30 shadow-xl" : "border-white hover:border-[#2667ff]/20"}`}>
-      <button onClick={onToggle} className="w-full flex items-center justify-between gap-4 text-left px-7 py-5">
+      <button onClick={onToggle} className="w-full flex items-center justify-between gap-4 text-left px-5 sm:px-7 py-4 sm:py-5">
         <span className="text-sm md:text-base font-black text-zinc-900 tracking-tight">{item.q}</span>
         <span className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${open ? "bg-[#2667ff] text-white rotate-180" : "bg-zinc-100 text-zinc-400"}`}>
           <ChevronDown size={15} />
         </span>
       </button>
-      {open && <p className="px-7 pb-6 -mt-1 text-sm text-zinc-500 font-medium leading-relaxed">{item.a}</p>}
+      {open && <p className="px-5 sm:px-7 pb-5 sm:pb-6 -mt-1 text-sm text-zinc-500 font-medium leading-relaxed">{item.a}</p>}
     </div>
   );
 }
@@ -300,7 +329,7 @@ export default function OnlineCollegesPage() {
       {/* Background glow + grid (design.md §5) */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-[-5%] left-[-10%] w-[500px] h-[500px] bg-[#2667ff]/10 blur-[130px] rounded-full" />
-        <div className="absolute top-[30%] right-[-10%] w-[450px] h-[450px] bg-cyan-400/10 blur-[110px] rounded-full" />
+        <div className="absolute top-[30%] right-[-10%] w-[450px] h-[450px] bg-[#2667ff]/10 blur-[110px] rounded-full" />
         <div className="absolute bottom-[5%] left-[20%] w-[300px] h-[300px] bg-violet-500/5 blur-[100px] rounded-full" />
       </div>
       <div
@@ -313,77 +342,64 @@ export default function OnlineCollegesPage() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-6 lg:px-12">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
 
         {/* ══════════════ HERO ══════════════ */}
-        <section className="grid lg:grid-cols-12 gap-12 pt-28 lg:pt-36 pb-16 items-center">
-          <div className="lg:col-span-7">
-            <EyebrowBadge icon={Wifi} tone="cyan">Online Colleges</EyebrowBadge>
+        <section className="grid lg:grid-cols-12 gap-8 lg:gap-12 pt-8 sm:pt-14 lg:pt-24 pb-12 lg:pb-16 items-center">
+          <div className="lg:col-span-7 min-w-0">
+            <EyebrowBadge icon={Wifi} tone="blue">Online Colleges</EyebrowBadge>
 
-            <h1 className="text-5xl md:text-6xl xl:text-7xl font-black tracking-tighter leading-[0.95] mb-6">
+            <h1 className="text-[2.35rem] sm:text-5xl md:text-6xl xl:text-7xl font-black tracking-tighter leading-[0.98] mb-5 sm:mb-6">
               Earn a degree{" "}
               <span className="bg-gradient-to-r from-[#2667ff] via-[#3f8efc] to-[#2667ff] bg-clip-text text-transparent italic">from anywhere</span>
             </h1>
-            <p className="text-zinc-500 text-base lg:text-lg leading-relaxed max-w-xl mb-10 font-medium">
+            <p className="text-zinc-500 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl mb-7 sm:mb-10 font-medium">
               <span className="text-zinc-900">Compare UGC-entitled online universities, real fees and verified student reviews</span>{" "}
               — then talk to students before you enrol.
             </p>
 
             <form
               onSubmit={(e) => { e.preventDefault(); scrollToList(); }}
-              className="flex items-center bg-white rounded-[2rem] pl-6 pr-2 py-2 gap-3 max-w-2xl border-2 border-white shadow-xl ring-1 ring-zinc-100 focus-within:ring-[#2667ff]/30 transition-all"
+              className="flex items-center w-full bg-white rounded-[2rem] pl-4 sm:pl-6 pr-1.5 sm:pr-2 py-1.5 sm:py-2 gap-2 sm:gap-3 max-w-2xl border-2 border-white shadow-xl ring-1 ring-zinc-100 focus-within:ring-[#2667ff]/30 transition-all"
             >
-              <Search size={18} className="text-zinc-400 shrink-0" />
+              <Search size={17} className="text-zinc-400 shrink-0" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search university, program or city…"
-                className="flex-1 bg-transparent outline-none text-base font-bold text-zinc-900 placeholder:text-zinc-400 min-w-0"
+                className="flex-1 bg-transparent outline-none text-sm sm:text-base font-bold text-zinc-900 placeholder:text-zinc-400 min-w-0"
               />
-              <button type="submit" className="flex items-center gap-2 bg-[#2667ff] hover:bg-zinc-900 px-6 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-white transition-colors active:scale-95 shadow-lg shadow-blue-100">
+              <button type="submit" className="shrink-0 flex items-center gap-1.5 sm:gap-2 bg-[#2667ff] hover:bg-zinc-900 px-4 sm:px-6 py-3 sm:py-4 rounded-full sm:rounded-2xl text-[10px] font-black uppercase tracking-[0.18em] sm:tracking-[0.2em] text-white transition-colors active:scale-95 shadow-lg shadow-blue-100">
                 Search <ArrowRight size={14} />
               </button>
             </form>
           </div>
 
           {/* Right: free-standing 3D illustration stage */}
-          <div className="lg:col-span-5 relative flex items-end justify-center pt-4">
-            <div className="relative mx-auto w-full max-w-[460px] flex items-end justify-center">
-              <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-cyan-400/12 blur-3xl" />
-              <div className="pointer-events-none absolute bottom-2 w-[74%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
+          <div className="lg:col-span-5 min-w-0 relative flex items-end justify-center pt-2 lg:pt-4">
+            <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[460px] flex items-end justify-center">
+              <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-2 w-[72%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
               <img
                 src="/pages-assets/online-col%20(1).png"
                 alt="Students learning online with laptop and tablet"
-                className="relative z-10 w-full h-auto max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+                className="relative z-10 w-full h-auto max-h-[340px] sm:max-h-[430px] lg:max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
               />
             </div>
-            <div style={{ animationDelay: "0s" }} className="float-card absolute top-[8%] left-[-4%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
+            <div style={{ animationDelay: "0s" }} className="float-card absolute top-[8%] left-0 lg:left-[-4%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
               <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center"><ShieldCheck size={18} className="text-white" /></div>
               <div className="leading-tight">
                 <p className="text-sm font-black text-zinc-900 uppercase italic">UGC-DEB</p>
                 <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Verified degrees</p>
               </div>
             </div>
-            <div style={{ animationDelay: "1.2s" }} className="float-card absolute top-[42%] right-[-6%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
-              <div className="w-10 h-10 rounded-xl bg-violet-500 flex items-center justify-center"><Video size={18} className="text-white" /></div>
+            <div style={{ animationDelay: "1.2s" }} className="float-card absolute top-[42%] right-0 lg:right-[-6%] z-20 hidden sm:flex items-center gap-3 bg-white rounded-[1.5rem] px-4 py-3 border-2 border-white shadow-xl">
+              <div className="w-10 h-10 rounded-xl bg-[#2667ff] flex items-center justify-center"><Video size={18} className="text-white" /></div>
               <div className="leading-tight">
                 <p className="text-sm font-black text-zinc-900 uppercase italic">Live + Recorded</p>
                 <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Learn your way</p>
               </div>
             </div>
-            <Link
-              href="/mentors"
-              style={{ animationDelay: "2.1s" }}
-              className="float-card group/btn absolute bottom-[8%] left-[-6%] z-20 flex items-center gap-3 bg-zinc-900 overflow-hidden rounded-[1.5rem] pl-3 pr-5 py-3 border-2 border-[#2667ff]/40 shadow-2xl"
-            >
-              <div className="absolute inset-0 w-0 bg-[#2667ff] transition-all duration-500 group-hover/btn:w-full" />
-              <span className="relative z-10 w-10 h-10 rounded-xl bg-[#2667ff] group-hover/btn:bg-white/20 flex items-center justify-center transition-colors"><Users size={18} className="text-white" /></span>
-              <span className="relative z-10 leading-tight">
-                <span className="block text-sm font-black text-white uppercase italic">Connect</span>
-                <span className="block text-[8px] font-black uppercase tracking-widest text-zinc-400 group-hover/btn:text-white/80">Talk to a student</span>
-              </span>
-              <ArrowRight size={14} className="relative z-10 text-white" />
-            </Link>
           </div>
         </section>
 
@@ -406,7 +422,7 @@ export default function OnlineCollegesPage() {
 
         {/* ══════════════ COLLEGE LISTING ══════════════ */}
         <section id="online-list" className="mb-24 scroll-mt-28">
-          <SectionHeader eyebrow="Browse" title="Top online" accent="universities" sub="Compare fees, programs and ratings to find the right fit." tone="cyan" />
+          <SectionHeader eyebrow="Browse" title="Top online" accent="universities" sub="Compare fees, programs and ratings to find the right fit." tone="blue" />
 
           <div>
               <div className="flex items-center justify-between flex-wrap gap-3 px-1 mb-5">
@@ -459,21 +475,45 @@ export default function OnlineCollegesPage() {
         {/* ══════════════ ONLINE vs REGULAR ══════════════ */}
         <section className="mb-24">
           <SectionHeader eyebrow="Compare" title="Online vs" accent="regular" sub="An honest look at the trade-offs." />
-          <div className="bg-white rounded-[3rem] border-2 border-white shadow-xl overflow-hidden">
-            <div className="grid grid-cols-3 bg-zinc-900 text-white">
-              <div className="p-5 md:p-7 text-[9px] font-black uppercase tracking-[0.25em] text-zinc-500">Factor</div>
-              <div className="p-5 md:p-7 text-[10px] font-black uppercase tracking-[0.2em] text-[#2667ff] flex items-center gap-2"><Wifi size={13} /> Online</div>
-              <div className="p-5 md:p-7 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-300 flex items-center gap-2"><GraduationCap size={13} /> Regular</div>
-            </div>
-            {COMPARE.map((row, i) => (
-              <div key={row.label} className={`grid grid-cols-3 border-t border-zinc-100 ${i % 2 ? "bg-zinc-50/60" : ""}`}>
-                <div className="p-5 md:p-7 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-zinc-400">{row.label}</div>
-                <div className="p-5 md:p-7 text-xs md:text-sm font-bold text-zinc-800 flex items-start gap-2">
-                  <CheckCircle2 size={15} className="text-[#2667ff] shrink-0 mt-0.5" /> {row.online}
+          <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border-2 border-white shadow-xl overflow-hidden">
+            <div className="sm:hidden divide-y divide-zinc-100">
+              {COMPARE.map((row) => (
+                <div key={row.label} className="p-5 space-y-2.5">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400">{row.label}</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-[#2667ff]/[0.06] border border-[#2667ff]/15 rounded-2xl p-3">
+                      <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#2667ff] mb-1">
+                        <Wifi size={11} /> Online
+                      </span>
+                      <p className="text-xs font-bold text-zinc-800 leading-snug">{row.online}</p>
+                    </div>
+                    <div className="bg-zinc-50 border border-zinc-100 rounded-2xl p-3">
+                      <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-zinc-500 mb-1">
+                        <GraduationCap size={11} /> Regular
+                      </span>
+                      <p className="text-xs font-medium text-zinc-600 leading-snug">{row.regular}</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-5 md:p-7 text-xs md:text-sm font-medium text-zinc-500">{row.regular}</div>
+              ))}
+            </div>
+
+            <div className="hidden sm:block">
+              <div className="grid grid-cols-3 bg-zinc-900 text-white">
+                <div className="p-5 md:p-7 text-[9px] font-black uppercase tracking-[0.25em] text-zinc-500">Factor</div>
+                <div className="p-5 md:p-7 text-[10px] font-black uppercase tracking-[0.2em] text-[#2667ff] flex items-center gap-2"><Wifi size={13} /> Online</div>
+                <div className="p-5 md:p-7 text-[10px] font-black uppercase tracking-[0.2em] text-zinc-300 flex items-center gap-2"><GraduationCap size={13} /> Regular</div>
               </div>
-            ))}
+              {COMPARE.map((row, i) => (
+                <div key={row.label} className={`grid grid-cols-3 border-t border-zinc-100 ${i % 2 ? "bg-zinc-50/60" : ""}`}>
+                  <div className="p-5 md:p-7 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-zinc-400 min-w-0 break-words">{row.label}</div>
+                  <div className="p-5 md:p-7 text-xs md:text-sm font-bold text-zinc-800 flex items-start gap-2 min-w-0">
+                    <CheckCircle2 size={15} className="text-[#2667ff] shrink-0 mt-0.5" /> <span>{row.online}</span>
+                  </div>
+                  <div className="p-5 md:p-7 text-xs md:text-sm font-medium text-zinc-500 min-w-0">{row.regular}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -505,7 +545,7 @@ export default function OnlineCollegesPage() {
         </section>
 
         {/* ══════════════ FAQ ══════════════ */}
-        <section className="mb-24">
+        <section className="pb-24">
           <div className="grid lg:grid-cols-12 gap-10">
             <div className="lg:col-span-4">
               <SectionHeader eyebrow="FAQ" title="Common" accent="questions" sub="Everything you should know before you enrol." />
@@ -514,32 +554,6 @@ export default function OnlineCollegesPage() {
               {FAQS.map((f, i) => (
                 <Faq key={f.q} item={f} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? -1 : i)} />
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ══════════════ FINAL CTA ══════════════ */}
-        <section className="pb-24">
-          <div className="bg-zinc-900 rounded-[3rem] p-10 md:p-14 border-2 border-[#2667ff]/30 relative overflow-hidden flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-            <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: "radial-gradient(#2667ff 0.5px, transparent 0.5px)", backgroundSize: "20px 20px" }} />
-            <div className="relative z-10">
-              <div className="flex items-center gap-2 px-4 py-1.5 rounded-full border w-fit mb-5 bg-[#2667ff]/15 border-[#2667ff]/30 text-[#2667ff]">
-                <Sparkles size={12} /><span className="text-[10px] font-black uppercase tracking-[0.3em]">Not sure yet?</span>
-              </div>
-              <h2 className="text-4xl md:text-5xl font-black tracking-tighter leading-[0.95] text-white">
-                Talk to someone who <span className="text-[#2667ff] italic">did it</span>.
-              </h2>
-              <p className="text-zinc-400 text-sm font-medium mt-4 max-w-md leading-relaxed">
-                Book a 1:1 with a student or expert and get honest answers on fees, exams and recognition.
-              </p>
-            </div>
-            <div className="relative z-10 flex flex-wrap gap-3">
-              <Link href="/mentors" className="flex items-center gap-2 bg-[#2667ff] hover:bg-white hover:text-zinc-900 text-white px-7 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all active:scale-95">
-                <Users size={14} /> Talk to a mentor
-              </Link>
-              <Link href={BOOK_ROUTE} className="flex items-center gap-2 bg-white/10 border border-white/15 hover:bg-white/20 text-white px-7 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all active:scale-95">
-                <CalendarClock size={14} /> Book Session
-              </Link>
             </div>
           </div>
         </section>
