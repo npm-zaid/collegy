@@ -223,7 +223,7 @@ function ExplorePageContent() {
   const [selectedModes,     setSelectedModes]     = useState([]);
 
   const states = useMemo(() => ["All States", ...Array.from(new Set(colleges.map((c) => c.state))).filter(Boolean).sort()], [colleges]);
-  const ALL_COURSES = useMemo(() => Array.from(new Set(colleges.flatMap((c) => c.courses))).sort(), [colleges]);
+  const ALL_COURSES = useMemo(() => ["All Courses", ...Array.from(new Set(colleges.flatMap((c) => c.courses))).filter(Boolean).sort()], [colleges]);
   const ALL_STUDY_MODES = useMemo(() => Array.from(new Set(colleges.flatMap((c) => c.studyMode))).filter(m => m !== "Offline").sort(), [colleges]);
   const MAX_FEE = 3000000; // 30 Lakhs max limit
 
@@ -277,7 +277,7 @@ function ExplorePageContent() {
         categoryMatch &&
         (!showFeaturedOnly || clg.featured) &&
         modeMatch &&
-        (clg.feeNumeric === 0 || clg.feeNumeric <= maxFee)
+        (maxFee >= MAX_FEE || clg.feeNumeric === 0 || clg.feeNumeric <= maxFee)
       );
     }).sort((a, b) => {
       // sort by rank if rank is a number

@@ -529,21 +529,70 @@ export default function CollegeForm({
 
   const set = (key) => (e) => setForm((p) => ({ ...p, [key]: e.target.value }));
 
-  const handleImages = (files) => {
-    Array.from(files).forEach((file) => {
-      if (!file.type.startsWith("image/")) {
-        toast?.("Only image files allowed", "warning");
+  const compressImage = (file) =>
+    new Promise((resolve) => {
+      const supported = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+      if (file.type === "image/svg+xml" || file.type === "image/gif") {
+        resolve(file);
         return;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        toast?.(`${file.name} exceeds 5MB`, "warning");
+      if (supported.includes(file.type) && file.size <= 1.2 * 1024 * 1024) {
+        resolve(file);
         return;
+      }
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const MAX_DIM = 1600;
+        let { width, height } = img;
+        if (width > MAX_DIM || height > MAX_DIM) {
+          const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) return resolve(file);
+            const base = file.name.replace(/\.[^.]+$/, "");
+            resolve(new File([blob], `${base}.jpg`, { type: "image/jpeg" }));
+          },
+          "image/jpeg",
+          0.84
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+
+  const handleImages = async (files) => {
+    for (const rawFile of Array.from(files)) {
+      if (!rawFile.type.startsWith("image/")) {
+        toast?.("Only image files allowed", "warning");
+        continue;
+      }
+      if (rawFile.size > 15 * 1024 * 1024) {
+        toast?.(`${rawFile.name} exceeds 15MB`, "warning");
+        continue;
+      }
+      const file = await compressImage(rawFile);
+      if (file.size > 4 * 1024 * 1024) {
+        toast?.(`${rawFile.name} stays too large (>4MB); pick a smaller file`, "warning");
+        continue;
       }
       setImageFiles((p) => [...p, file]);
       const r = new FileReader();
       r.onloadend = () => setImagePreviews((p) => [...p, r.result]);
       r.readAsDataURL(file);
-    });
+    }
   };
   const removeImage = (i) => {
     setImageFiles((p) => p.filter((_, x) => x !== i));

@@ -24,14 +24,14 @@ export default function Home() {
   return (
     <PageLoader borderColor="#2667ff" autoRevealDelay={500}>
       <div className="relative  overflow-hidden bg-gradient-to-br from-indigo-50 via-blue-50 to-blue-100">
-         {/* <Ribbons
+         <Ribbons
     baseThickness={30}
     colors={["#2667ff"]}
     speedMultiplier={0.5}
     maxAge={500}
     enableFade={false}
     enableShaderEffect={false}
-  /> */}
+  />
 
         <Hero />
       <Mission/>
@@ -41,6 +41,7 @@ export default function Home() {
 <div id="lucky-draw-start" />
 <StudentWallOfProof />
 <AdmissionModes />
+ <CollegeShowcase/>
 <NewsCuttings />
 <ExpertsReview />
 <Awards />
@@ -49,7 +50,7 @@ export default function Home() {
 <LuckyDrawWidget />
       <YouTubeShowcase/>
       <NewAgeSchools/>
-      <CollegeShowcase/>
+     
       <StudyAbroad/>
        <FAQ/>
 

@@ -24,16 +24,26 @@ export default function AddCollegePage() {
         headers: { Authorization: `Bearer ${token}` },
         body: fd,
       });
-      const data = await res.json();
+      const raw = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        data = {};
+      }
+      if (res.status === 413) {
+        toast("Upload too large (max ~4MB total). Try fewer or smaller images.", "error");
+        return;
+      }
       if (!res.ok || !data.success) {
-        toast(data.errors?.join(", ") || data.message || "Failed to add college", "error");
+        toast(data.errors?.join(", ") || data.message || `Server error (${res.status})`, "error");
         return;
       }
       setSaved(true);
       toast(`${data.data.collegeName} added successfully`, "success");
       setTimeout(() => setSaved(false), 2500);
-    } catch {
-      toast("Network error — please try again", "error");
+    } catch (err) {
+      toast(`Network error: ${err?.message || "Check connection or VPN/DNS"}`, "error");
     } finally {
       setLoading(false);
     }
