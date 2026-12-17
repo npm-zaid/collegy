@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { SendHorizontal, Wifi, ArrowRight } from "lucide-react";
+import { SendHorizontal, Wifi, ArrowRight, Globe2 } from "lucide-react";
 import SoundWrapper from "./SoundWrapper";
 
 /* ───────────────────────── Data ───────────────────────── */
@@ -50,6 +50,92 @@ const Word = ({ children, className = "" }) => (
     <span className={`h-word inline-block will-change-transform ${className}`}>{children}</span>
   </span>
 );
+
+const CORNER_PATH =
+  "M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z";
+
+function FloatingActionBtn({
+  href,
+  onClick,
+  ariaLabel,
+  label,
+  topText,
+  bottomText,
+  icon,
+  badgeCount,
+  variant = "blue",
+}) {
+  const inner = (
+    <span className="flex items-center gap-2.5">
+      <span className="relative w-8 h-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-white shrink-0">
+        {icon}
+        {typeof badgeCount === "number" && (
+          <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 bg-rose-500 rounded-full border-[1.5px] border-white text-[8px] font-black text-white flex items-center justify-center shadow-sm">
+            {badgeCount}
+          </span>
+        )}
+      </span>
+      <span className="fb-btn-text font-sans text-[14px] font-bold tracking-tight whitespace-nowrap pr-1">
+        {label}
+      </span>
+    </span>
+  );
+
+  return (
+    <div className={`fb-float-btn ${variant === "green" ? "fb-float-btn--green" : ""} inline-block`}>
+      <div className="fb-btn-container relative flex items-center justify-center">
+        {/* Top Drawer */}
+        <div
+          aria-hidden="true"
+          className="fb-btn-drawer fb-drawer-top pointer-events-none absolute top-0 left-3 flex h-8 items-start justify-center rounded-t-[12px] px-3 pt-1 font-mono text-[10px] font-bold tracking-wider uppercase whitespace-nowrap opacity-0"
+        >
+          {topText}
+        </div>
+
+        {/* Bottom Drawer */}
+        <div
+          aria-hidden="true"
+          className="fb-btn-drawer fb-drawer-bottom pointer-events-none absolute bottom-0 right-3 flex h-8 items-end justify-center rounded-b-[12px] px-3 pb-1 font-mono text-[10px] font-bold tracking-wider whitespace-nowrap opacity-0"
+        >
+          {bottomText}
+        </div>
+
+        {/* Main Tactile Brand Button */}
+        {href ? (
+          <Link
+            href={href}
+            aria-label={ariaLabel || label}
+            className="fb-btn relative z-10 inline-flex items-center justify-center min-w-[188px] h-[50px] rounded-full px-3.5 py-2 border-0 cursor-pointer select-none"
+          >
+            {inner}
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label={ariaLabel || label}
+            className="fb-btn relative z-10 inline-flex items-center justify-center min-w-[188px] h-[50px] rounded-full px-3.5 py-2 border-0 cursor-pointer select-none"
+          >
+            {inner}
+          </button>
+        )}
+
+        {/* 4 Curved Corner Echoes */}
+        {[1, 2, 3, 4].map((idx) => (
+          <svg
+            key={idx}
+            className={`fb-btn-corner fb-corner-${idx} pointer-events-none absolute w-7 h-7 fill-none`}
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="-1 1 32 32"
+            aria-hidden="true"
+          >
+            <path d={CORNER_PATH} />
+          </svg>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /* ───────────────────────── Component ───────────────────────── */
 export default function Hero() {
@@ -101,14 +187,14 @@ export default function Hero() {
 
       gsap.set(".h-word", { yPercent: 115 });
       gsap.set(rest, { opacity: 0, y: 28 });
-      gsap.set(floating, { opacity: 0, scale: 0.6 });
+      gsap.set(floating, { opacity: 0, scale: 0.55, y: 24 });
 
       gsap.timeline({ delay: 0.1 })
         .to(".h-word", { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 })
         .to(subRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.7")
         .to(searchRef.current, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
         .to(statsRef.current, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, "-=0.5")
-        .to(floating, { opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.8)", stagger: 0.12 }, "-=0.9");
+        .to(floating, { opacity: 1, scale: 1, y: 0, duration: 1, ease: "elastic.out(1, 0.68)", stagger: 0.1 }, "-=0.8");
 
       statsRef.current.querySelectorAll("[data-count]").forEach((el) => {
         const end = Number(el.dataset.count);
@@ -121,8 +207,13 @@ export default function Hero() {
 
       floating.forEach((el, i) => {
         gsap.to(el, {
-          y: i % 2 ? 12 : -14, rotation: i % 3 ? 3 : -4,
-          duration: 2.6 + i * 0.3, repeat: -1, yoyo: true, ease: "sine.inOut", delay: i * 0.2,
+          y: i % 2 ? 11 : -13,
+          rotation: i % 2 ? 1.8 : -1.8,
+          duration: 2.5 + i * 0.28,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: 0.9 + i * 0.22,
         });
       });
     }, heroRef);
@@ -205,7 +296,135 @@ export default function Hero() {
         .animate-modal-bg { animation: modal-bg .3s ease-out forwards }
         .animate-modal-content { animation: modal-in .45s cubic-bezier(.16,1,.3,1) forwards }
         .search-shell:focus-within { box-shadow: 0 0 0 4px rgba(38,103,255,.14), 0 20px 60px -12px rgba(38,103,255,.35); border-color: #93b4ff }
-        @media (prefers-reduced-motion: reduce) { .shimmer-text, .pulse-ring, [class*="drift"] { animation: none !important } }
+        .fb-float-btn .fb-btn-container {
+          --btn-color: #2667ff;
+          --corner-color: rgba(38, 103, 255, 0.45);
+          --timing-function: cubic-bezier(0, 0, 0, 3);
+          --duration: 260ms;
+        }
+        .fb-float-btn .fb-btn {
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.08)), var(--btn-color);
+          box-shadow:
+            1px 1px 2px -1px rgba(255, 255, 255, 0.75) inset,
+            0 2px 2px rgba(38, 103, 255, 0.14),
+            0 6px 10px rgba(38, 103, 255, 0.18),
+            0 14px 24px -6px rgba(38, 103, 255, 0.35);
+          transition: transform var(--duration) var(--timing-function), filter var(--duration) var(--timing-function), box-shadow var(--duration) ease;
+        }
+        .fb-float-btn .fb-btn-text {
+          background-image: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.88));
+          background-clip: text;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.35)) drop-shadow(0 -1px 0 rgba(0, 20, 90, 0.35));
+          transition: transform var(--duration) var(--timing-function), filter var(--duration) var(--timing-function);
+        }
+        .fb-float-btn .fb-btn-drawer {
+          z-index: 0;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(238, 243, 255, 0.94));
+          border: 1px solid rgba(38, 103, 255, 0.24);
+          color: #1e293b;
+          box-shadow: 0 8px 20px -4px rgba(38, 103, 255, 0.24);
+          filter: blur(2px);
+          transition: transform calc(0.6 * var(--duration)) ease, filter var(--duration) ease, opacity calc(0.6 * var(--duration)) ease;
+        }
+        .fb-float-btn .fb-btn-corner {
+          stroke: var(--corner-color);
+          stroke-width: 1.4;
+          transition: transform var(--duration) var(--timing-function), filter var(--duration) var(--timing-function);
+        }
+        .fb-float-btn .fb-corner-1 { top: -8px; left: -8px; transform: rotate(90deg); }
+        .fb-float-btn .fb-corner-2 { top: -8px; right: -8px; transform: rotate(180deg); }
+        .fb-float-btn .fb-corner-3 { bottom: -8px; right: -8px; transform: rotate(-90deg); }
+        .fb-float-btn .fb-corner-4 { bottom: -8px; left: -8px; transform: rotate(0deg); }
+
+        .fb-float-btn .fb-btn-container:hover,
+        .fb-float-btn .fb-btn-container:focus-within {
+          --corner-color: rgba(38, 103, 255, 0.55);
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-btn,
+        .fb-float-btn .fb-btn-container:focus-within .fb-btn {
+          transform: scale(1.05);
+          filter: drop-shadow(0 16px 20px rgba(38, 103, 255, 0.28));
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-btn-text,
+        .fb-float-btn .fb-btn-container:focus-within .fb-btn-text {
+          transform: scale(1.03);
+          filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45)) drop-shadow(0 4px 6px rgba(0, 20, 90, 0.35));
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-drawer-top,
+        .fb-float-btn .fb-btn-container:focus-within .fb-drawer-top {
+          transform: translateY(-25px);
+          filter: blur(0px);
+          opacity: 1;
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-drawer-bottom,
+        .fb-float-btn .fb-btn-container:focus-within .fb-drawer-bottom {
+          transform: translateY(25px);
+          filter: blur(0px);
+          opacity: 1;
+          color: #2667ff;
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-corner-1,
+        .fb-float-btn .fb-btn-container:focus-within .fb-corner-1 {
+          transform: translate(-9px, -9px) rotate(90deg);
+          filter: drop-shadow(-9px 9px 1px var(--corner-color)) drop-shadow(-18px 18px 1.5px var(--corner-color));
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-corner-2,
+        .fb-float-btn .fb-btn-container:focus-within .fb-corner-2 {
+          transform: translate(9px, -9px) rotate(180deg);
+          filter: drop-shadow(-9px 9px 1px var(--corner-color)) drop-shadow(-18px 18px 1.5px var(--corner-color));
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-corner-3,
+        .fb-float-btn .fb-btn-container:focus-within .fb-corner-3 {
+          transform: translate(9px, 9px) rotate(-90deg);
+          filter: drop-shadow(-9px 9px 1px var(--corner-color)) drop-shadow(-18px 18px 1.5px var(--corner-color));
+        }
+        .fb-float-btn .fb-btn-container:hover .fb-corner-4,
+        .fb-float-btn .fb-btn-container:focus-within .fb-corner-4 {
+          transform: translate(-9px, 9px) rotate(0deg);
+          filter: drop-shadow(-9px 9px 1px var(--corner-color)) drop-shadow(-18px 18px 1.5px var(--corner-color));
+        }
+        .fb-float-btn .fb-btn-container:active .fb-btn {
+          transform: scale(0.96);
+        }
+        .fb-float-btn .fb-btn-container:active .fb-drawer-top,
+        .fb-float-btn .fb-btn-container:active .fb-drawer-bottom {
+          transform: translateY(0px) scale(0.75);
+        }
+        .fb-float-btn--green .fb-btn-container {
+          --btn-color: #10b981;
+          --corner-color: rgba(16, 185, 129, 0.48);
+        }
+        .fb-float-btn--green .fb-btn {
+          background: linear-gradient(135deg, #22c55e, #059669);
+          box-shadow:
+            1px 1px 2px -1px rgba(255, 255, 255, 0.75) inset,
+            0 2px 2px rgba(16, 185, 129, 0.16),
+            0 6px 10px rgba(16, 185, 129, 0.2),
+            0 14px 24px -6px rgba(5, 150, 105, 0.38);
+        }
+        .fb-float-btn--green .fb-btn-drawer {
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(236, 253, 245, 0.94));
+          border-color: rgba(16, 185, 129, 0.26);
+          box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.24);
+        }
+        .fb-float-btn--green .fb-btn-container:hover,
+        .fb-float-btn--green .fb-btn-container:focus-within {
+          --corner-color: rgba(16, 185, 129, 0.6);
+        }
+        .fb-float-btn--green .fb-btn-container:hover .fb-btn,
+        .fb-float-btn--green .fb-btn-container:focus-within .fb-btn {
+          filter: drop-shadow(0 16px 20px rgba(16, 185, 129, 0.3));
+        }
+        .fb-float-btn--green .fb-btn-container:hover .fb-drawer-bottom,
+        .fb-float-btn--green .fb-btn-container:focus-within .fb-drawer-bottom {
+          color: #059669;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .shimmer-text, .pulse-ring, [class*="drift"] { animation: none !important }
+          .fb-float-btn * { transition: none !important; }
+        }
       `}</style>
 
       <section ref={heroRef} className="relative min-h-[calc(100svh-68px)] lg:min-h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-6 pt-10 pb-14 lg:py-24">
@@ -237,72 +456,58 @@ export default function Hero() {
         />
 
         {/* ── Floating pieces ── */}
-        <div ref={(el) => (floatRefs.current[0] = el)} className="absolute hidden lg:block z-20 top-[19%] left-[3%] -rotate-2">
+        <div ref={(el) => (floatRefs.current[0] = el)} className="absolute hidden lg:block z-20 top-[20%] left-[4%] -rotate-2 hover:z-30">
           <SoundWrapper>
-            <Link
+            <FloatingActionBtn
               href="/new-gen"
-              className="group flex items-center gap-3 bg-white/95 backdrop-blur-md p-2 pr-3.5 rounded-full border border-white ring-1 ring-blue-500/10 shadow-[0_18px_40px_-10px_rgba(38,103,255,0.28)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-10px_rgba(38,103,255,0.38)]"
-            >
-              <span className="w-10 h-10 rounded-full bg-gradient-to-br from-[#2667ff] to-[#1a52db] flex items-center justify-center shrink-0 shadow-[0_6px_16px_rgba(38,103,255,0.38)]">
-                <svg className="w-4 h-4 fill-white transition-transform duration-500 group-hover:rotate-90" viewBox="0 0 24 24"><path d="M12 2l2.4 6.9 6.9 2.4-6.9 2.4-2.4 6.9-2.4-6.9-6.9-2.4 6.9-2.4z" /></svg>
-              </span>
-              <span className="text-left pr-1">
-                <span className="block text-[13px] font-extrabold text-[#181A1F] leading-tight tracking-tight">Next-Gen Colleges</span>
-                <span className="block text-[11px] text-[#2667ff] font-semibold mt-0.5">Explore AI &amp; Tech degrees</span>
-              </span>
-              <span className="w-7 h-7 rounded-full bg-[#EEF3FF] text-[#2667ff] group-hover:bg-[#2667ff] group-hover:text-white flex items-center justify-center transition-colors shrink-0">
-                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-              </span>
-            </Link>
+              label="Next-Gen Colleges"
+              topText="AI & Tech Degrees"
+              bottomText="Explore Now →"
+              icon={
+                <svg className="w-4 h-4 fill-white" viewBox="0 0 24 24">
+                  <path d="M12 2l2.4 6.9 6.9 2.4-6.9 2.4-2.4 6.9-2.4-6.9-6.9-2.4 6.9-2.4z" />
+                </svg>
+              }
+            />
           </SoundWrapper>
         </div>
 
-        <div ref={(el) => (floatRefs.current[1] = el)} className="absolute hidden lg:block z-20 bottom-[21%] left-[3.5%] rotate-2">
+        <div ref={(el) => (floatRefs.current[1] = el)} className="absolute hidden lg:block z-20 bottom-[22%] left-[4.5%] rotate-2 hover:z-30">
           <SoundWrapper>
-            <Link
+            <FloatingActionBtn
               href="/online-colleges"
-              className="group flex items-center gap-3 bg-gradient-to-br from-[#2667ff] via-[#3475ff] to-[#1a52db] p-2 pr-3.5 rounded-full border border-white/25 ring-1 ring-blue-600/20 shadow-[0_18px_40px_-8px_rgba(38,103,255,0.48)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-8px_rgba(38,103,255,0.6)]"
-            >
-              <span className="w-10 h-10 rounded-full bg-white/20 border border-white/25 flex items-center justify-center text-white shrink-0">
-                <Wifi size={16} className="group-hover:scale-110 transition-transform" />
-              </span>
-              <span className="text-left pr-1">
-                <span className="block text-[13px] font-extrabold text-white leading-tight tracking-tight">Online Colleges</span>
-                <span className="block text-[11px] text-blue-100 font-semibold mt-0.5">UGC-entitled degrees</span>
-              </span>
-              <span className="w-7 h-7 rounded-full bg-white/15 group-hover:bg-white text-white group-hover:text-[#2667ff] flex items-center justify-center transition-colors shrink-0">
-                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-              </span>
-            </Link>
+              label="Online Colleges"
+              topText="UGC-Entitled"
+              bottomText="View Degrees →"
+              icon={<Wifi size={16} />}
+            />
           </SoundWrapper>
         </div>
 
-        <div ref={(el) => (floatRefs.current[2] = el)} className="hidden lg:block absolute z-20 rotate-2 top-[13%] right-[4%]">
+        <div ref={(el) => (floatRefs.current[2] = el)} className="hidden lg:block absolute z-20 top-[20%] right-[4%] rotate-2 hover:z-30">
           <SoundWrapper>
-            <img className="w-[10vw] max-w-[165px] object-contain drop-shadow-xl drop-shadow-black/25" src="/pages-assets/bubble-char-female%20(1).png" alt="Student thinking about college" />
+            <FloatingActionBtn
+              href="/study-abroad"
+              label="Study Abroad"
+              topText="Global Universities"
+              bottomText="Explore Abroad →"
+              icon={<Globe2 size={16} />}
+            />
           </SoundWrapper>
         </div>
 
         <SoundWrapper>
-          <div ref={(el) => (floatRefs.current[3] = el)} className="hidden lg:block absolute z-20 rotate-2 bottom-[21%] right-[4%]">
-            <button
+          <div ref={(el) => (floatRefs.current[3] = el)} className="hidden lg:block absolute z-20 -rotate-2 bottom-[22%] right-[4.5%] hover:z-30">
+            <FloatingActionBtn
+              variant="green"
               onClick={() => setSidebarOpen((p) => !p)}
-              aria-label="Open live updates"
-              className="group relative flex items-center gap-3 text-white rounded-full p-2 pr-4 cursor-pointer bg-gradient-to-br from-[#2667ff] via-[#3475ff] to-[#1a52db] border border-white/20 ring-1 ring-blue-600/20 shadow-[0_18px_40px_-8px_rgba(38,103,255,0.52)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-8px_rgba(38,103,255,0.62)]"
-            >
-              <span className="relative w-10 h-10 rounded-full bg-white/20 border border-white/25 flex items-center justify-center shrink-0">
-                <BellIcon size={17} />
-                <span className="pulse-ring absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-rose-400" />
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 bg-rose-500 rounded-full border-2 border-white text-[8px] font-bold flex items-center justify-center">{all.length}</span>
-              </span>
-              <span className="text-left pr-1">
-                <span className="block text-[13px] font-extrabold leading-tight tracking-tight">Live Updates</span>
-                <span className="block text-[11px] text-white/80 font-medium mt-0.5">{all.length} new notices</span>
-              </span>
-              <span className="w-7 h-7 rounded-full bg-white/15 group-hover:bg-white group-hover:text-[#2667ff] flex items-center justify-center transition-colors shrink-0">
-                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
-              </span>
-            </button>
+              ariaLabel="Open live updates"
+              label="Live Updates"
+              topText={`${all.length} New Notices`}
+              bottomText="Open Alerts →"
+              icon={<BellIcon size={16} />}
+              badgeCount={all.length}
+            />
           </div>
         </SoundWrapper>
 
@@ -313,7 +518,7 @@ export default function Hero() {
             <button
               onClick={() => setSidebarOpen((p) => !p)}
               aria-label="Open live updates"
-              className="inline-flex items-center gap-2.5 text-white rounded-full pl-2 pr-3.5 py-1.5 bg-gradient-to-r from-[#2667ff] to-[#3475ff] border border-white/30 shadow-[0_10px_25px_-6px_rgba(38,103,255,0.55)] active:scale-95 transition-transform"
+              className="inline-flex items-center gap-2.5 text-white rounded-full pl-2 pr-3.5 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 border border-white/30 shadow-[0_10px_25px_-6px_rgba(16,185,129,0.55)] active:scale-95 transition-transform"
             >
               <span className="relative w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
                 <BellIcon size={13} />
@@ -377,22 +582,22 @@ export default function Hero() {
           <div className="lg:hidden mt-7 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               href="/new-gen"
-              className="inline-flex items-center gap-1.5 bg-white/95 border border-white shadow-md rounded-full px-3.5 py-2 text-[11px] font-bold text-[#181A1F] active:scale-95 transition-transform"
+              className="inline-flex items-center gap-1.5 bg-[#2667ff] text-white shadow-[0_10px_24px_-6px_rgba(38,103,255,0.45)] rounded-[14px] px-3.5 py-2 text-[11px] font-bold active:scale-95 transition-transform"
             >
-              <span className="w-2 h-2 rounded-full bg-[#2667ff]" />
               Next-Gen Colleges
             </Link>
             <Link
               href="/online-colleges"
-              className="inline-flex items-center gap-1.5 bg-[#2667ff] text-white shadow-md shadow-blue-500/25 rounded-full px-3.5 py-2 text-[11px] font-bold active:scale-95 transition-transform"
+              className="inline-flex items-center gap-1.5 bg-[#2667ff] text-white shadow-[0_10px_24px_-6px_rgba(38,103,255,0.45)] rounded-[14px] px-3.5 py-2 text-[11px] font-bold active:scale-95 transition-transform"
             >
               <Wifi size={12} />
               Online Colleges
             </Link>
             <Link
               href="/study-abroad"
-              className="inline-flex items-center gap-1.5 bg-white/95 border border-white shadow-md rounded-full px-3.5 py-2 text-[11px] font-bold text-[#181A1F] active:scale-95 transition-transform"
+              className="inline-flex items-center gap-1.5 bg-[#2667ff] text-white shadow-[0_10px_24px_-6px_rgba(38,103,255,0.45)] rounded-[14px] px-3.5 py-2 text-[11px] font-bold active:scale-95 transition-transform"
             >
+              <Globe2 size={12} />
               Study Abroad
             </Link>
           </div>

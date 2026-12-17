@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FiCpu, FiGlobe, FiShield } from 'react-icons/fi';
@@ -8,24 +9,24 @@ import { FiCpu, FiGlobe, FiShield } from 'react-icons/fi';
 gsap.registerPlugin(ScrollTrigger);
 
 const COLLEGES = [
-  { name: 'Partner University 1', url: '/assets/Artboard 1.png' },
-  { name: 'Partner University 2', url: '/assets/Artboard 2.png' },
-  { name: 'Partner University 3', url: '/assets/Artboard 3.png' },
-  { name: 'Partner University 4', url: '/assets/Artboard 4.png' },
-  { name: 'Partner University 5', url: '/assets/Artboard 5.png' },
-  { name: 'Partner University 6', url: '/assets/Artboard 6.png' },
-  { name: 'Partner University 7', url: '/assets/Artboard 7.png' },
-  { name: 'Partner University 8', url: '/assets/Artboard 8.png' },
-  { name: 'Partner University 9', url: '/assets/Artboard 9.png' },
-  { name: 'Partner University 10', url: '/assets/Artboard 10.png' },
-  { name: 'Partner University 11', url: '/assets/Artboard 11.png' },
-  { name: 'Partner University 12', url: '/assets/Artboard 12.png' },
-  { name: 'Partner University 13', url: '/assets/Artboard 13.png' },
-  { name: 'Partner University 14', url: '/assets/Artboard 14.png' },
-  { name: 'Partner University 15', url: '/assets/Artboard 15.png' },
-  { name: 'Partner University 16', url: '/assets/Artboard 18.png' },
-  { name: 'Partner University 17', url: '/assets/Artboard 19.png' },
-  { name: 'Partner University 18', url: '/assets/Artboard 20.png' },
+  { name: 'Partner University 1', url: '/assets/partners/artboard-1.webp' },
+  { name: 'Partner University 2', url: '/assets/partners/artboard-2.webp' },
+  { name: 'Partner University 3', url: '/assets/partners/artboard-3.webp' },
+  { name: 'Partner University 4', url: '/assets/partners/artboard-4.webp' },
+  { name: 'Partner University 5', url: '/assets/partners/artboard-5.webp' },
+  { name: 'Partner University 6', url: '/assets/partners/artboard-6.webp' },
+  { name: 'Partner University 7', url: '/assets/partners/artboard-7.webp' },
+  { name: 'Partner University 8', url: '/assets/partners/artboard-8.webp' },
+  { name: 'Partner University 9', url: '/assets/partners/artboard-9.webp' },
+  { name: 'Partner University 10', url: '/assets/partners/artboard-10.webp' },
+  { name: 'Partner University 11', url: '/assets/partners/artboard-11.webp' },
+  { name: 'Partner University 12', url: '/assets/partners/artboard-12.webp' },
+  { name: 'Partner University 13', url: '/assets/partners/artboard-13.webp' },
+  { name: 'Partner University 14', url: '/assets/partners/artboard-14.webp' },
+  { name: 'Partner University 15', url: '/assets/partners/artboard-15.webp' },
+  { name: 'Partner University 16', url: '/assets/partners/artboard-18.webp' },
+  { name: 'Partner University 17', url: '/assets/partners/artboard-19.webp' },
+  { name: 'Partner University 18', url: '/assets/partners/artboard-20.webp' },
 ];
 
 const ROWS = [
@@ -123,10 +124,14 @@ const CurvedRow = ({ items, degPerSec, phase, stageWidth }) => {
           }}
         >
           <div className="w-full h-full flex items-center justify-center p-1 sm:p-1.5 rounded-2xl sm:rounded-3xl overflow-hidden bg-white border-2 border-white shadow-[0_14px_34px_-12px_rgba(38,103,255,0.22)] group-hover:border-[#2667ff]/45 group-hover:shadow-[0_18px_40px_-10px_rgba(38,103,255,0.35)] transition-[border-color,box-shadow,transform] duration-300 group-hover:scale-105">
-            <img
+            <Image
               src={college.url}
               alt={college.name}
-              loading="lazy"
+              width={220}
+              height={220}
+              unoptimized
+              loading="eager"
+              decoding="async"
               className="w-[92%] h-[92%] object-cover select-none pointer-events-none"
             />
           </div>
