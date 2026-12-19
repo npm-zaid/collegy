@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Search, ArrowRight, Sparkles, ShieldCheck, BarChart3, MessageCircle,
-  MapPin, GraduationCap, Star, ChevronRight, Rocket, Quote,
+  MapPin, GraduationCap, Star, ChevronRight, Rocket, Quote, Users,
 } from "lucide-react";
 
 // ─── helpers (from design.md §10) ─────────────────────────────────────────────
@@ -18,6 +18,7 @@ const formatFee = (val) => {
 };
 const initials = (name = "") =>
   name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const imgSrc = (v) => (!v ? null : v.startsWith("http") ? v : `${API}/uploads/colleges/${v}`);
 
 // Optional: drop your illustration in /public and set the path here.
 const HERO_IMAGE = "/pages-assets/new-gen-col%20(1).png";
@@ -152,10 +153,10 @@ function ReviewCard({ r }) {
 }
 
 const FALLBACK_COLLEGES = [
-  { id: "f1", name: "Scaler School of Technology", city: "Bengaluru", state: "Karnataka", fee: "₹4L", seats: 120, rating: "4.6", category: "Next Gen" },
-  { id: "f2", name: "Vedam School of Technology", city: "Bhopal", state: "Madhya Pradesh", fee: "₹3.5L", seats: 100, rating: "4.4", category: "Next Gen" },
-  { id: "f3", name: "NxtWave Institute of Advanced Technologies", city: "Hyderabad", state: "Telangana", fee: "₹2.8L", seats: 300, rating: "4.3", category: "Next Gen" },
-  { id: "f4", name: "Newton School of Technology", city: "Pune", state: "Maharashtra", fee: "₹3L", seats: 150, rating: "4.5", category: "Next Gen" },
+  { id: "f1", name: "Scaler School of Technology", city: "Bengaluru", state: "Karnataka", fee: "₹4L", seats: 120, rating: "4.6", rank: "-", programs: ["B.Sc. CS", "AI & ML"], image: null, category: "Next Gen" },
+  { id: "f2", name: "Vedam School of Technology", city: "Bhopal", state: "Madhya Pradesh", fee: "₹3.5L", seats: 100, rating: "4.4", rank: "-", programs: ["B.Tech CS", "AI Track"], image: null, category: "Next Gen" },
+  { id: "f3", name: "NxtWave Institute of Advanced Technologies", city: "Hyderabad", state: "Telangana", fee: "₹2.8L", seats: 300, rating: "4.3", rank: "-", programs: ["B.Tech CSE", "Full Stack"], image: null, category: "Next Gen" },
+  { id: "f4", name: "Newton School of Technology", city: "Pune", state: "Maharashtra", fee: "₹3L", seats: 150, rating: "4.5", rank: "-", programs: ["B.Tech CS", "AI"], image: null, category: "Next Gen" },
 ];
 
 // ─── atoms (design.md §6.1) ───────────────────────────────────────────────────
@@ -206,18 +207,26 @@ export default function NewGenPage() {
         if (!active || !json.success) return;
         const mapped = json.data
           .filter((c) => (c.collegeType || "").toLowerCase().includes("next gen"))
-          .map((c) => ({
-            id: c._id || c.collegeId,
-            name: c.collegeName || "Unknown",
-            city: c.location?.city || "Unknown",
-            state: c.location?.state || "Unknown",
-            fee: c.annualFees ? formatFee(c.annualFees) : formatFee(c.courses?.[0]?.fees?.totalFees),
-            seats: c.courses?.reduce((a, b) => a + (b.seatIntake || 0), 0) || 0,
-            rating: c.reviews?.length
-              ? (c.reviews.reduce((a, r) => a + (r.rating || 0), 0) / c.reviews.length).toFixed(1)
-              : null,
-            category: c.collegeType || "Next Gen",
-          }));
+          .map((c) => {
+            const fees = c.courses?.map((co) => co.fees?.yearlyFees || co.fees?.totalFees || 0).filter((f) => f > 0) || [];
+            const feeNum = c.annualFees || (fees.length ? Math.min(...fees) : 0);
+            const ratings = c.reviews?.map((r) => r.rating || 0) || [];
+            return {
+              id: c._id || c.collegeId,
+              name: c.collegeName || "Unknown",
+              city: c.location?.city || "Unknown",
+              state: c.location?.state || "Unknown",
+              fee: feeNum ? formatFee(feeNum) : "N/A",
+              seats: c.courses?.reduce((a, b) => a + (b.seatIntake || 0), 0) || 0,
+              programs: c.courses?.map((co) => co.courseName).filter(Boolean) || [],
+              rating: ratings.length
+                ? (ratings.reduce((a, r) => a + r, 0) / ratings.length).toFixed(1)
+                : null,
+              rank: c.nirfRanking?.overallRank || "-",
+              image: imgSrc(c.media?.images?.[0]?.filename),
+              category: c.collegeType || "Next Gen",
+            };
+          });
         if (mapped.length > 0) setColleges(mapped);
       } catch (e) {
         console.error("Failed to fetch colleges", e);
@@ -242,186 +251,34 @@ export default function NewGenPage() {
         @keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         .marquee-track { animation: marquee-x 26s linear infinite; }
         .marquee-track:hover { animation-play-state: paused; }
-
-        .connect-led-root .btn-wrapper {
-          --width: 210px;
-          --height: 58px;
-          --padding: 7px;
-          --border-radius: 22px;
-          --dot-size: 8px;
-          --btn-color: #eef1f7;
-          --hue: 142deg;
-          --animation-duration: 1.2s;
-
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          width: var(--width);
-          height: var(--height);
-          border-radius: var(--border-radius);
-          border: none;
-          background-color: rgba(255, 255, 255, 0.72);
-          backdrop-filter: blur(8px);
-          box-shadow:
-            1px 1px 2px 0 #fffd,
-            2px 2px 2px #0001 inset,
-            2px 2px 4px #0001 inset,
-            2px 2px 8px #0001 inset;
-          transition: box-shadow 50ms linear;
-          perspective: 150px;
-          perspective-origin: center;
-          user-select: none;
-          z-index: 1;
+        @keyframes connect-ring-spin {
+          from { transform: translate(-50%, -50%) rotate(0deg); }
+          to { transform: translate(-50%, -50%) rotate(360deg); }
         }
-        .connect-led-root .btn {
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
-          gap: 0.25em;
-          text-align: left;
-          padding: 0 var(--height) 0 calc(var(--padding) * 2.2);
-          width: calc(100% - 2 * var(--padding));
-          height: calc(100% - 2 * var(--padding));
-          border-radius: calc(var(--border-radius) - var(--padding));
-          border: none;
-          cursor: pointer;
-          background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(0,0,0,0.04)), var(--btn-color);
-          box-shadow:
-            1px 1px 2px -1px #fff inset,
-            0 2px 1px #00000010,
-            0 4px 2px #00000010,
-            0 8px 4px #00000010,
-            0 16px 8px #00000010,
-            0 24px 16px #00000010;
-          transition:
-            transform 0.25s cubic-bezier(0.25, 1.5, 0.5, 2.2),
-            box-shadow 0.25s cubic-bezier(0.25, 1.5, 0.5, 1),
-            filter 0.3s cubic-bezier(0.25, 1.5, 0.5, 1);
-          will-change: transform, filter;
-          z-index: 2;
+        @keyframes connect-sheen {
+          0%, 58% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+          66% { opacity: 0.55; }
+          88%, 100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
         }
-        .connect-led-root .btn-txt {
-          display: inline-block;
-          font-size: 16px;
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          color: #181a1f;
-          background-image: linear-gradient(#181a1f, #52525b);
-          background-clip: text;
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          filter: drop-shadow(0 1px 0px #fff);
+        @keyframes connect-halo {
+          0%, 100% { box-shadow: 0 18px 42px -10px rgba(38, 103, 255, 0.45), 0 0 0 1px rgba(96, 165, 250, 0.35); }
+          50% { box-shadow: 0 22px 52px -6px rgba(38, 103, 255, 0.72), 0 0 0 3px rgba(96, 165, 250, 0.45); }
         }
-        .connect-led-root .disclaimer-txt {
-          position: absolute;
-          left: var(--border-radius);
-          bottom: -22px;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: 0.04em;
-          color: rgba(24, 26, 31, 0.6);
-          white-space: nowrap;
+        @keyframes connect-nudge {
+          0%, 100% { transform: translateX(0); }
+          50% { transform: translateX(3px); }
         }
-        .connect-led-root .dot {
-          position: absolute;
-          top: calc(50% - var(--dot-size) / 2);
-          right: calc(var(--height) / 2 - var(--padding) / 2);
-          width: var(--dot-size);
-          aspect-ratio: 1 / 1;
-          border-radius: 50%;
-          background-color: hsla(var(--hue), 0%, 50%, 0.1);
-          border: 1px solid hsla(var(--hue), 0%, 60%, 0.6);
-          box-sizing: border-box;
-          box-shadow:
-            1px 1px 2px -1px #fffe inset,
-            0 2px 1px #00000010,
-            0 4px 2px #00000010,
-            0 8px 4px #00000010;
-          pointer-events: none;
-          z-index: 3;
+        .connect-cta {
+          animation: float-y 5s ease-in-out infinite 1.2s, connect-halo 2.8s ease-in-out infinite;
         }
-        .connect-led-root .dot::before {
-          content: "";
-          position: absolute;
-          top: calc(var(--padding) / -2);
-          left: calc(var(--padding) / -2);
-          width: calc(100% + var(--padding));
-          height: calc(100% + var(--padding));
-          border-radius: inherit;
-          background-color: #0004;
-          mask-image: radial-gradient(circle at 50% 60%, transparent 50%, black);
-          -webkit-mask-image: radial-gradient(circle at 50% 60%, transparent 50%, black);
+        .connect-ring {
+          animation: connect-ring-spin 3.8s linear infinite;
         }
-        .connect-led-root .dot::after {
-          content: "";
-          position: absolute;
-          top: calc(var(--padding) / -2);
-          left: calc(var(--padding) / -2);
-          width: calc(100% + var(--padding));
-          height: calc(100% + var(--padding));
-          border-radius: inherit;
-          background-color: transparent;
-          box-shadow:
-            0 0 10px 2px hsla(var(--hue), 80%, 50%, 0.35),
-            0 0 20px 10px hsla(var(--hue), 80%, 50%, 0.45),
-            0 0 42px 16px hsla(var(--hue), 80%, 50%, 0.4),
-            0 0 14px 1px hsla(var(--hue), 100%, 60%, 0.9) inset;
-          opacity: 0;
+        .connect-sheen {
+          animation: connect-sheen 3.6s ease-in-out infinite;
         }
-        .connect-led-root .pulse {
-          transition: transform 200ms ease-in;
-        }
-        .connect-led-root .pulse.dot {
-          animation: connect-bg-anim var(--animation-duration) ease-in-out infinite;
-        }
-        .connect-led-root .pulse::after {
-          animation: connect-opacity-anim var(--animation-duration) ease-in-out infinite;
-        }
-        @keyframes connect-bg-anim {
-          0%, 100% { background-color: hsla(var(--hue), 50%, 50%, 0); }
-          50% { background-color: hsla(var(--hue), 100%, 50%, 1); }
-        }
-        @keyframes connect-opacity-anim {
-          0%, 100% { opacity: 0; }
-          50% { opacity: 1; }
-        }
-        .connect-led-root .btn:hover,
-        .connect-led-root .btn:focus-visible {
-          filter: drop-shadow(var(--padding) 0 var(--padding) hsla(var(--hue), 70%, 60%, 0.6));
-          transform: translate3d(0, -2px, 2px);
-        }
-        .connect-led-root .btn:hover .btn-txt,
-        .connect-led-root .btn:focus-visible .btn-txt {
-          background-color: hsla(var(--hue), 60%, 40%, 1);
-          background-image: none;
-          -webkit-text-fill-color: hsla(var(--hue), 65%, 38%, 1);
-        }
-        .connect-led-root .btn:hover .pulse.dot,
-        .connect-led-root .btn:focus-visible .pulse.dot {
-          animation: none;
-          background-color: hsla(var(--hue), 100%, 50%, 1);
-        }
-        .connect-led-root .btn:hover .pulse::after,
-        .connect-led-root .btn:focus-visible .pulse::after {
-          animation: none;
-          opacity: 1;
-        }
-        .connect-led-root .btn:focus-visible {
-          outline: 2px dashed hsla(var(--hue), 70%, 40%, 1);
-          outline-offset: var(--padding);
-        }
-        .connect-led-root .btn:active {
-          filter: drop-shadow(var(--padding) 0 var(--padding) hsla(var(--hue), 100%, 50%, 1));
-          transform: translate3d(0, 0, -4px);
-        }
-        .connect-led-root .btn-wrapper:has(.btn:active) {
-          box-shadow:
-            1px 1px 2px 0 #fff,
-            2px 2px 2px #0001 inset,
-            2px 2px 4px #0001 inset,
-            2px 2px 8px #0001 inset,
-            0 0 32px 2px hsla(var(--hue), 50%, 50%, 0.5) inset;
+        .connect-nudge {
+          animation: connect-nudge 1.6s ease-in-out infinite;
         }
       `}</style>
 
@@ -514,52 +371,83 @@ export default function NewGenPage() {
             </div>
           </div>
 
-          {/* Right: free-standing 3D illustration stage + stationary Connect CTA */}
-          <div className="lg:col-span-5 min-w-0 flex flex-col items-center lg:items-end pt-2 lg:pt-4">
-            <div className="relative w-full flex items-end justify-center">
-              <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[420px] lg:max-w-[460px] flex items-end justify-center">
-                <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
-                <div className="pointer-events-none absolute bottom-2 w-[72%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
-                <img
-                  src={HERO_IMAGE}
-                  alt="Students exploring new-gen AI and tech colleges"
-                  className="relative z-10 w-full h-auto max-h-[340px] sm:max-h-[430px] lg:max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+          {/* Right: free-standing 3D illustration stage with floating pills */}
+          <div className="lg:col-span-5 min-w-0 relative flex items-end justify-center pt-2 lg:pt-4">
+            <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[420px] lg:max-w-[460px] flex items-end justify-center">
+              <div className="pointer-events-none absolute top-10 w-[82%] h-[72%] rounded-full bg-[#2667ff]/12 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-2 w-[72%] h-7 rounded-full bg-[#2667ff]/15 blur-xl" />
+              <img
+                src={HERO_IMAGE}
+                alt="Students exploring new-gen AI and tech colleges"
+                className="relative z-10 w-full h-auto max-h-[340px] sm:max-h-[430px] lg:max-h-[500px] object-contain drop-shadow-[0_24px_40px_rgba(38,103,255,0.16)]"
+              />
+            </div>
+
+            {FLOATERS.map((f) => (
+              <div
+                key={f.name}
+                style={{ animationDelay: f.delay }}
+                className={`float-card absolute ${f.pos} z-20 hidden sm:flex items-center justify-center bg-white/95 backdrop-blur-md rounded-[2.2rem] px-6 py-3.5 border-2 border-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.16)]`}
+              >
+                <img src={f.src} alt={f.name} className="h-9 w-auto max-w-[180px] object-contain" />
+                {f.dots.map((dotClass, idx) => (
+                  <span
+                    key={idx}
+                    className={`pointer-events-none absolute ${dotClass} rounded-full bg-white/95 border border-white shadow-md`}
+                  />
+                ))}
+              </div>
+            ))}
+
+            {/* Connect button → mentors page */}
+            <Link
+              href={MENTORS_ROUTE}
+              className="connect-cta group/btn absolute bottom-3 right-1 sm:bottom-auto sm:top-[50%] sm:right-0 lg:right-[-6%] z-30 rounded-[1.65rem] p-[2px] overflow-hidden transition-transform duration-300 hover:scale-[1.04] active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#2667ff]/55"
+            >
+              {/* Animated luminous conic border */}
+              <span
+                aria-hidden="true"
+                className="connect-ring pointer-events-none absolute top-1/2 left-1/2 w-[220%] aspect-square bg-[conic-gradient(from_0deg,#2667ff_0deg,#60a5fa_90deg,#34d399_180deg,#2667ff_270deg,#60a5fa_360deg)]"
+              />
+
+              {/* Inner pill surface */}
+              <span className="relative z-10 flex items-center gap-3 sm:gap-3.5 rounded-[1.5rem] bg-gradient-to-br from-[#0b1224] via-[#111c3a] to-[#0b1224] pl-2.5 sm:pl-3 pr-3 sm:pr-4 py-2.5 sm:py-3 overflow-hidden">
+                {/* Hover blue fill wipe */}
+                <span className="absolute inset-0 w-0 bg-gradient-to-r from-[#2667ff] to-[#3f8efc] transition-all duration-500 ease-out group-hover/btn:w-full" />
+
+                {/* Periodic shimmer highlight */}
+                <span
+                  aria-hidden="true"
+                  className="connect-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/30 to-transparent"
                 />
-              </div>
 
-              {FLOATERS.map((f) => (
-                <div
-                  key={f.name}
-                  style={{ animationDelay: f.delay }}
-                  className={`float-card absolute ${f.pos} z-20 hidden sm:flex items-center justify-center bg-white/95 backdrop-blur-md rounded-[2.2rem] px-6 py-3.5 border-2 border-white shadow-[0_18px_40px_-10px_rgba(15,23,42,0.16)]`}
-                >
-                  <img src={f.src} alt={f.name} className="h-9 w-auto max-w-[180px] object-contain" />
-                  {f.dots.map((dotClass, idx) => (
-                    <span
-                      key={idx}
-                      className={`pointer-events-none absolute ${dotClass} rounded-full bg-white/95 border border-white shadow-md`}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
+                <span className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#2667ff] to-[#3f8efc] group-hover/btn:from-white/25 group-hover/btn:to-white/15 flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(38,103,255,0.65)] transition-all">
+                  <Users size={17} className="text-white" />
+                  <span className="absolute -top-1 -right-1 flex w-3 h-3">
+                    <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-85 animate-ping" />
+                    <span className="relative w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0b1224]" />
+                  </span>
+                </span>
 
-            {/* Stationary Connect CTA aligned right */}
-            <div className="mt-4 pb-6 self-center sm:self-end">
-              <div className="connect-led-root">
-                <div className="btn-wrapper">
-                  <button
-                    type="button"
-                    onClick={() => router.push(MENTORS_ROUTE)}
-                    className="btn"
-                  >
-                    <span className="btn-txt">Connect</span>
-                    <div className="dot pulse" aria-hidden="true" />
-                  </button>
-                  <span className="disclaimer-txt">Talk to a senior mentor</span>
-                </div>
-              </div>
-            </div>
+                <span className="relative z-10 leading-tight text-left">
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-xs sm:text-sm font-black text-white uppercase italic tracking-tight">
+                      Connect
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/40 text-emerald-300 group-hover/btn:bg-white/20 group-hover/btn:border-white/30 group-hover/btn:text-white text-[7px] font-black uppercase tracking-widest leading-none">
+                      Live
+                    </span>
+                  </span>
+                  <span className="block text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-blue-200/85 group-hover/btn:text-white transition-colors mt-0.5">
+                    Talk to a senior mentor
+                  </span>
+                </span>
+
+                <span className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/10 border border-white/15 group-hover/btn:bg-white group-hover/btn:border-white text-white group-hover/btn:text-[#2667ff] flex items-center justify-center shrink-0 ml-0.5 transition-all">
+                  <ArrowRight size={13} className="connect-nudge group-hover/btn:translate-x-0.5 transition-transform" />
+                </span>
+              </span>
+            </Link>
           </div>
         </section>
 
@@ -577,47 +465,98 @@ export default function NewGenPage() {
 
           <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
             {colleges.slice(0, 8).map((c) => (
-              <button
+              <div
                 key={c.id}
                 onClick={() => router.push(`/explore/${toSlug(c.name)}`)}
-                className="group text-left bg-white p-7 rounded-[2.5rem] border-2 border-white shadow-xl hover:shadow-2xl hover:border-[#2667ff]/20 transition-all duration-300 active:scale-95 flex flex-col"
+                className="group text-left bg-white p-3.5 rounded-[2.2rem] border-2 border-white shadow-[0_14px_34px_-10px_rgba(15,23,42,0.12)] hover:shadow-[0_20px_42px_-10px_rgba(38,103,255,0.22)] hover:border-[#2667ff]/25 hover:-translate-y-1 transition-all duration-300 flex flex-col cursor-pointer"
               >
-                <div className="flex items-start justify-between mb-5">
-                  <LogoTile name={c.name} size="w-12 h-12" />
-                  <span className="inline-flex items-center px-3 py-1 rounded-full border text-[8px] font-black uppercase tracking-[0.15em] bg-violet-50 text-violet-700 border-violet-200 shadow-sm shadow-violet-100">
-                    {c.category}
+                {/* Big Cover Image */}
+                <div className="relative h-44 rounded-[1.6rem] overflow-hidden bg-gradient-to-br from-[#2667ff] to-[#3f8efc] mb-4 shrink-0">
+                  {c.image ? (
+                    <img
+                      src={c.image}
+                      alt={c.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-white/90 relative">
+                      <div
+                        className="absolute inset-0 opacity-20"
+                        style={{ backgroundImage: "radial-gradient(#fff 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+                      />
+                      <span className="relative text-3xl font-black tracking-tight text-white/30 select-none">
+                        {initials(c.name)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+
+                  {/* Top-left rank & rating badges */}
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    {c.rank && c.rank !== "-" && (
+                      <span className="px-2.5 py-1 rounded-full bg-[#2667ff] text-white text-[10px] font-black shadow-sm">
+                        #{c.rank}
+                      </span>
+                    )}
+                    {c.rating && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#181A1F]/80 backdrop-blur-md text-white text-[10px] font-bold">
+                        <Star size={10} className="fill-amber-400 text-amber-400" /> {c.rating}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Bottom-left Next Gen pill */}
+                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-[#2667ff] text-[9px] font-black uppercase tracking-[0.14em] shadow-sm">
+                    <Sparkles size={9} /> {c.category}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-black italic uppercase tracking-tight leading-tight text-zinc-900 group-hover:text-[#2667ff] transition-colors line-clamp-2 mb-2">
-                  {c.name}
-                </h3>
-                <p className="text-[9px] font-black uppercase tracking-[0.15em] text-zinc-400 flex items-center gap-1 mb-5">
-                  <MapPin size={9} /> {c.city}, {c.state}
-                </p>
+                {/* Card Body */}
+                <div className="px-2 pb-1.5 flex-1 flex flex-col">
+                  <h3 className="text-[17px] font-black tracking-tight leading-snug text-zinc-900 group-hover:text-[#2667ff] transition-colors line-clamp-1">
+                    {c.name}
+                  </h3>
+                  <p className="text-[11px] font-semibold text-zinc-400 flex items-center gap-1 mt-1 mb-3.5 truncate">
+                    <MapPin size={11} className="text-[#2667ff] shrink-0" /> {c.city}, {c.state}
+                  </p>
 
-                <div className="grid grid-cols-2 gap-3 mt-auto pt-5 border-t border-zinc-100">
-                  <div className="bg-zinc-50 rounded-xl p-3">
-                    <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Annual Fee</p>
-                    <p className="text-sm font-black text-zinc-800 mt-1">{c.fee}</p>
-                  </div>
-                  <div className="bg-zinc-50 rounded-xl p-3">
-                    <p className="text-[8px] font-black uppercase tracking-widest text-zinc-400">Seats</p>
-                    <p className="text-sm font-black text-zinc-800 mt-1">{c.seats || "—"}</p>
-                  </div>
-                </div>
+                  {c.programs?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {c.programs.slice(0, 3).map((p) => (
+                        <span
+                          key={p}
+                          className="bg-[#F5F7FF] border border-[#2667ff]/15 text-[#2667ff] text-[10px] font-bold px-2.5 py-1 rounded-full"
+                        >
+                          {p}
+                        </span>
+                      ))}
+                      {c.programs.length > 3 && (
+                        <span className="bg-zinc-100 text-zinc-500 text-[10px] font-bold px-2.5 py-1 rounded-full">
+                          +{c.programs.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
-                <div className="flex items-center justify-between mt-5">
-                  {c.rating ? (
-                    <span className="flex items-center gap-1 bg-amber-50 border border-amber-100 px-3 py-1.5 rounded-xl text-[10px] font-black text-amber-700">
-                      <Star size={10} className="fill-amber-400 text-amber-400" /> {c.rating}/5
+                  <div className="mt-auto bg-[#F7F8FB] rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Annual Fee</p>
+                        <p className="text-sm font-black text-zinc-900">{c.fee}</p>
+                      </div>
+                      <div className="h-6 w-px bg-zinc-200" />
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-zinc-400">Seats</p>
+                        <p className="text-sm font-black text-zinc-900">{c.seats || "—"}</p>
+                      </div>
+                    </div>
+
+                    <span className="w-9 h-9 rounded-full bg-zinc-900 group-hover:bg-[#2667ff] text-white flex items-center justify-center shrink-0 transition-colors shadow-sm">
+                      <ChevronRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
                     </span>
-                  ) : <span />}
-                  <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-[#2667ff]">
-                    Details <ChevronRight size={12} />
-                  </span>
+                  </div>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         </section>

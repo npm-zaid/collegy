@@ -53,7 +53,7 @@ const SOCIALS = [
   },
   {
     label: "LinkedIn",
-    href: "/contact-us",
+    href: "https://www.linkedin.com/company/145582324/admin/dashboard/",
     icon: FiLinkedin,
     external: false,
   },
@@ -65,7 +65,7 @@ const SOCIALS = [
   },
   {
     label: "Facebook",
-    href: "/contact-us",
+    href: "https://www.facebook.com/profile.php?id=61595554475008",
     icon: FiFacebook,
     external: false,
   },

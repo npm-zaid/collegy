@@ -32,7 +32,7 @@ const API = "https://finale-beacon-backend.vercel.app";
 
 // ── Static options ──────────────────────────────────────────────────────────────
 export const DEGREE_TYPES = [
-  "B.Tech", "M.Tech", "B.E.", "M.E.", "BCA", "MCA", "Diploma",
+  "B.Tech", "M.Tech", "B.E.", "M.E.", "BCA", "MCA", "Diploma","MFA" ,"MLIB","BLIB",
   "BBA", "MBA", "B.Com", "M.Com", "BMS", "PGDM",
   "MBBS", "BDS", "BAMS", "BHMS", "B.Pharm", "M.Pharm", "BPT",
   "B.Sc", "M.Sc", "Ph.D",

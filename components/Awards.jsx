@@ -1,255 +1,231 @@
 "use client";
+
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { Sparkles, Star, MapPin } from 'lucide-react';
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import { Sparkles } from "lucide-react";
 
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const AWARDS = [
   {
     id: 1,
     title: "Times Education Icons",
     region: "India 2024",
-    image: "https://www.go.study/assets/times-edu.webp",
-    badgeBg: "conic-gradient(from 0deg, #2a2000, #4a3800, #7a5c00, #c8960a, #f0c030, #c8960a, #7a5c00, #4a3800, #2a2000)",
-    badgeShadow: "0 0 0 1px rgba(200,150,10,0.3), inset 0 1px 0 rgba(255,220,80,0.15), 0 8px 32px rgba(0,0,0,0.8)",
-    specular: "conic-gradient(from 120deg, rgba(255,240,120,0.35) 0%, transparent 15%, transparent 45%, rgba(255,200,60,0.2) 50%, transparent 60%, transparent 90%, rgba(255,240,120,0.25) 100%)",
+    image: "/awards/times-education-icons.png",
     dividerColor: "linear-gradient(90deg, #c8960a, #f0c030, #c8960a)",
-    regionColor: "#c8960a",
-    ambientColor: "#d4a020",
+    regionColor: "#f0c030",
+    ambientColor: "rgba(212, 160, 32, 0.38)",
+    ringTint: "rgba(240, 192, 48, 0.3)",
   },
   {
     id: 2,
     title: "Great Place To Work",
     region: "Certified 2024–25",
-    image: null,
-    badgeBg: "conic-gradient(from 0deg, #1a0000, #380000, #680000, #a01010, #d42020, #a01010, #680000, #380000, #1a0000)",
-    badgeShadow: "0 0 0 1px rgba(180,30,30,0.3), inset 0 1px 0 rgba(255,80,80,0.12), 0 8px 32px rgba(0,0,0,0.8)",
-    specular: "conic-gradient(from 120deg, rgba(255,140,140,0.3) 0%, transparent 15%, transparent 45%, rgba(220,80,80,0.18) 50%, transparent 60%, transparent 90%, rgba(255,140,140,0.22) 100%)",
-    dividerColor: "linear-gradient(90deg, #a01010, #e03030, #a01010)",
-    regionColor: "#e03030",
-    ambientColor: "#c0392b",
-    fallbackLabel: "GREAT\nPLACE\nTO WORK",
+    image: "/awards/great-place-to-work.png",
+    dividerColor: "linear-gradient(90deg, #c81e1e, #f87171, #c81e1e)",
+    regionColor: "#f87171",
+    ambientColor: "rgba(220, 38, 38, 0.36)",
+    ringTint: "rgba(248, 113, 113, 0.28)",
   },
   {
     id: 3,
     title: "Global Education Award",
     region: "Winner 2024",
-    image: null,
-    badgeBg: "conic-gradient(from 0deg, #000818, #001030, #001c58, #082878, #1040a0, #082878, #001c58, #001030, #000818)",
-    badgeShadow: "0 0 0 1px rgba(30,60,180,0.3), inset 0 1px 0 rgba(80,120,255,0.12), 0 8px 32px rgba(0,0,0,0.8)",
-    specular: "conic-gradient(from 120deg, rgba(120,170,255,0.3) 0%, transparent 15%, transparent 45%, rgba(60,100,220,0.18) 50%, transparent 60%, transparent 90%, rgba(120,170,255,0.22) 100%)",
-    dividerColor: "linear-gradient(90deg, #1040a0, #3060e0, #1040a0)",
-    regionColor: "#4a80e8",
-    ambientColor: "#1a3a8a",
-    fallbackEmoji: "🌐",
+    image: "/awards/global-education-award.png",
+    dividerColor: "linear-gradient(90deg, #2667ff, #f97316, #2667ff)",
+    regionColor: "#fb923c",
+    ambientColor: "rgba(249, 115, 22, 0.34)",
+    ringTint: "rgba(251, 146, 60, 0.28)",
   },
   {
     id: 4,
     title: "ICEF Accredited",
-    region: "Trusted Agency",
-    image: null,
-    badgeBg: "conic-gradient(from 0deg, #111, #1e1e1e, #333, #555, #888, #aaa, #888, #555, #333, #1e1e1e, #111)",
-    badgeShadow: "0 0 0 1px rgba(180,180,180,0.2), inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 32px rgba(0,0,0,0.8)",
-    specular: "conic-gradient(from 120deg, rgba(255,255,255,0.28) 0%, transparent 15%, transparent 45%, rgba(200,200,200,0.14) 50%, transparent 60%, transparent 90%, rgba(255,255,255,0.2) 100%)",
-    dividerColor: "linear-gradient(90deg, #555, #aaa, #555)",
-    regionColor: "#888",
-    ambientColor: "#2a2a2a",
-    fallbackLabel: "ICEF",
+    region: "Trusted Agency #6245",
+    image: "/awards/icef-accredited.png",
+    dividerColor: "linear-gradient(90deg, #2667ff, #60a5fa, #2667ff)",
+    regionColor: "#60a5fa",
+    ambientColor: "rgba(38, 103, 255, 0.42)",
+    ringTint: "rgba(96, 165, 250, 0.32)",
   },
 ];
 
 export default function AwardsSection() {
+  const sectionRef = useRef(null);
   const cardsRef = useRef([]);
   const badgesRef = useRef([]);
 
   useEffect(() => {
-    // Entry animations
-    cardsRef.current.forEach((card, i) => {
-      if (!card) return;
-      gsap.fromTo(card,
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.7, delay: 0.15 * i + 0.3, ease: "power3.out" }
-      );
-    });
-
-    // Continuous gentle float per badge
-    badgesRef.current.forEach((badge, i) => {
-      if (!badge) return;
-      gsap.to(badge, {
-        y: -6,
-        duration: 2.2 + i * 0.3,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-        delay: i * 0.4,
-      });
-    });
-
-    // 3D tilt + specular on mousemove
     const cleanups = [];
-
-    cardsRef.current.forEach((card) => {
-      if (!card) return;
-      const inner = card.querySelector(".award-card-inner");
-      const shine = card.querySelector(".card-shine");
-      const specular = card.querySelector(".specular-ring");
-
-      const onMove = (e) => {
-        if (!inner) return;
-        const rect = inner.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-
-        gsap.to(card, {
-          rotateX: -ny * 8,
-          rotateY: nx * 8,
-          transformPerspective: 800,
-          duration: 0.25,
-          ease: "power2.out",
+    const ctx = gsap.context(() => {
+      const cards = cardsRef.current.filter(Boolean);
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          opacity: 0,
+          y: 34,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
         });
+      }
 
-        if (shine) {
-          const px = Math.round(((e.clientX - rect.left) / rect.width) * 100);
-          const py = Math.round(((e.clientY - rect.top) / rect.height) * 100);
-          shine.style.setProperty("--mx", `${px}%`);
-          shine.style.setProperty("--my", `${py}%`);
-          shine.style.opacity = "1";
-        }
-
-        if (specular) {
-          const angle = Math.atan2(ny, nx) * (180 / Math.PI) + 180;
-          gsap.to(specular, { rotation: angle * 0.15, duration: 0.4, ease: "power1.out" });
-        }
-      };
-
-      const onLeave = () => {
-        gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.6, ease: "elastic.out(1, 0.7)" });
-        if (shine) shine.style.opacity = "0";
-      };
-
-      card.addEventListener("mousemove", onMove);
-      card.addEventListener("mouseleave", onLeave);
-      cleanups.push(() => {
-        card.removeEventListener("mousemove", onMove);
-        card.removeEventListener("mouseleave", onLeave);
+      badgesRef.current.forEach((badge, i) => {
+        if (!badge) return;
+        gsap.to(badge, {
+          y: -6,
+          duration: 2.3 + i * 0.28,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+          delay: i * 0.35,
+        });
       });
-    });
 
-    return () => cleanups.forEach((fn) => fn());
+      cardsRef.current.forEach((card) => {
+        if (!card) return;
+        const inner = card.querySelector(".award-card-inner");
+        const shine = card.querySelector(".card-shine");
+
+        const onMove = (e) => {
+          if (!inner) return;
+          const rect = inner.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+
+          gsap.to(card, {
+            rotateX: -ny * 7,
+            rotateY: nx * 7,
+            transformPerspective: 850,
+            duration: 0.25,
+            ease: "power2.out",
+          });
+
+          if (shine) {
+            const px = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+            const py = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+            shine.style.setProperty("--mx", `${px}%`);
+            shine.style.setProperty("--my", `${py}%`);
+            shine.style.opacity = "1";
+          }
+        };
+
+        const onLeave = () => {
+          gsap.to(card, {
+            rotateX: 0,
+            rotateY: 0,
+            duration: 0.6,
+            ease: "elastic.out(1, 0.7)",
+          });
+          if (shine) shine.style.opacity = "0";
+        };
+
+        card.addEventListener("mousemove", onMove);
+        card.addEventListener("mouseleave", onLeave);
+        cleanups.push(() => {
+          card.removeEventListener("mousemove", onMove);
+          card.removeEventListener("mouseleave", onLeave);
+        });
+      });
+    }, sectionRef);
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+      ctx.revert();
+    };
   }, []);
 
   return (
-    <section
-      className="relative py-24 overflow-hidden bg-zinc-950" 
-      
-    >
-  
-  
-
+    <section ref={sectionRef} className="relative py-24 overflow-hidden bg-zinc-950">
       <div className="relative z-10 max-w-5xl mx-auto px-6">
         {/* Header */}
         <div className="relative mb-16 flex flex-col items-center">
-        <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2667ff]/10 border border-[#2667ff]/20 mb-4">
-          <Sparkles size={14} className="text-[#2667ff]" />
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#2667ff]">
-            Recognized Excellence
-          </span>
+          <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#2667ff]/10 border border-[#2667ff]/20 mb-4">
+            <Sparkles size={14} className="text-[#2667ff]" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#2667ff]">
+              Recognized Excellence
+            </span>
+          </div>
+          <h2 className="sm:text-6xl text-4xl font-black tracking-tighter text-center leading-[1.2] mb-4">
+            <span className="text-zinc-200">Our </span>
+            <span className="bg-gradient-to-r from-[#2667ff] via-[#818CF8] to-[#2667ff] bg-clip-text text-transparent italic pr-3">
+              Global Awards
+            </span>
+          </h2>
+          <div className="w-36 h-1.5 bg-gradient-to-r from-zinc-900 to-[#2667ff] rounded-full mt-2" />
         </div>
-        <h1 className="sm:text-6xl text-4xl font-black tracking-tighter text-center leading-[1.2] mb-4">
-          <span className="text-zinc-200">Our </span>
-          <span className="bg-gradient-to-r from-[#2667ff] via-[#818CF8] to-[#2667ff] bg-clip-text text-transparent italic pr-3">
-            Global Awards
-          </span>
-        </h1>
-        <div className="w-36 h-1.5 bg-gradient-to-r from-zinc-900 to-[#2667ff] rounded-full mt-2" />
-      </div>
-
-
-
 
         {/* Awards Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5">
           {AWARDS.map((award, index) => (
             <div
               key={award.id}
-              ref={(el) => { cardsRef.current[index] = el; }}
-              style={{ position:"relative", cursor:"pointer", transformStyle:"preserve-3d" }}
+              ref={(el) => {
+                cardsRef.current[index] = el;
+              }}
+              className="award-card relative cursor-pointer [transform-style:preserve-3d]"
             >
               {/* Ambient floor glow */}
               <div
-                className="card-ambient"
+                className="card-ambient pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 w-[72%] h-14 rounded-full blur-2xl opacity-0 transition-opacity duration-500"
                 style={{
-                  position:"absolute", bottom:-30, left:"50%", transform:"translateX(-50%)",
-                  width:"70%", height:60, borderRadius:"50%",
-                  background:`radial-gradient(circle, ${award.ambientColor}, transparent)`,
-                  filter:"blur(20px)", opacity:0, pointerEvents:"none",
-                  transition:"opacity 0.5s",
+                  background: `radial-gradient(circle, ${award.ambientColor}, transparent)`,
                 }}
               />
 
-              <div
-                className="award-card-inner"
-                style={{
-                  position:"relative", borderRadius:20, overflow:"hidden",
-                  background:"#111", border:"1px solid rgba(255,255,255,0.06)",
-                  padding:"28px 16px 24px",
-                  display:"flex", flexDirection:"column", alignItems:"center", gap:20,
-                  transition:"border-color 0.4s",
-                }}
-              >
-                {/* Shine layer (moves with cursor) */}
+              <div className="award-card-inner relative rounded-3xl overflow-hidden bg-zinc-900/90 border border-white/10 px-5 pt-7 pb-6 flex flex-col items-center gap-5 transition-colors duration-300 shadow-2xl">
+                {/* Cursor shine */}
                 <div
-                  className="card-shine"
+                  className="card-shine pointer-events-none absolute inset-0 rounded-3xl opacity-0 transition-opacity duration-300 z-[5]"
                   style={{
-                    position:"absolute", inset:0, borderRadius:20, pointerEvents:"none",
-                    background:"radial-gradient(ellipse at var(--mx,50%) var(--my,30%), rgba(255,255,255,0.07) 0%, transparent 60%)",
-                    opacity:0, transition:"opacity 0.3s", zIndex:5,
+                    background:
+                      "radial-gradient(ellipse at var(--mx,50%) var(--my,30%), rgba(255,255,255,0.08) 0%, transparent 62%)",
                   }}
                 />
 
-                {/* Badge */}
+                {/* Badge pedestal */}
                 <div
-                  ref={(el) => { badgesRef.current[index] = el; }}
-                  style={{ width:110, height:110, borderRadius:"50%", position:"relative", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}
+                  ref={(el) => {
+                    badgesRef.current[index] = el;
+                  }}
+                  className="relative flex items-center justify-center shrink-0"
                 >
-                  {/* Metallic disc */}
-                  <div style={{ position:"absolute", inset:0, borderRadius:"50%", background:award.badgeBg, boxShadow:award.badgeShadow }} />
-                  {/* Specular arc */}
-                  <div className="specular-ring" style={{ position:"absolute", inset:0, borderRadius:"50%", background:award.specular, zIndex:3, pointerEvents:"none" }} />
-                  {/* Top dome highlight */}
-                  <div style={{ position:"absolute", top:5, left:"15%", width:"70%", height:"45%", borderRadius:"50%", background:"radial-gradient(ellipse at 40% 30%, rgba(255,255,255,0.18) 0%, transparent 75%)", zIndex:4, pointerEvents:"none" }} />
-
-                  {/* Badge content */}
-                  {award.image ? (
+                  <div
+                    className="pointer-events-none absolute -inset-2 rounded-full blur-xl opacity-55"
+                    style={{ background: award.ambientColor }}
+                  />
+                  <div
+                    className="relative w-32 h-32 rounded-[1.75rem] bg-gradient-to-b from-white via-zinc-50 to-zinc-100 p-3 flex items-center justify-center shadow-[0_14px_32px_rgba(0,0,0,0.5)]"
+                    style={{ boxShadow: `0 14px 32px rgba(0,0,0,0.5), 0 0 0 1px ${award.ringTint}` }}
+                  >
                     <img
                       src={award.image}
                       alt={award.title}
-                      style={{ width:68, height:68, objectFit:"contain", position:"relative", zIndex:2, filter:"drop-shadow(0 2px 8px rgba(0,0,0,0.7))", transition:"transform 0.4s cubic-bezier(0.34,1.56,0.64,1)" }}
+                      className="award-badge-img w-full h-full object-contain drop-shadow-sm transition-transform duration-300"
                     />
-                  ) : (
-                    <div style={{ position:"relative", zIndex:2, display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
-                      {award.fallbackEmoji && (
-                        <span style={{ fontSize:24, filter:"drop-shadow(0 2px 6px rgba(0,0,0,0.8))" }}>{award.fallbackEmoji}</span>
-                      )}
-                      {award.fallbackLabel && (
-                        <div style={{ fontSize: award.id === 4 ? 11 : 7, fontWeight:800, color:"#fff", letterSpacing:"0.18em", textAlign:"center", lineHeight:1.3, textShadow:"0 1px 4px rgba(0,0,0,0.9)", whiteSpace:"pre-line" }}>
-                          {award.fallbackLabel}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  </div>
                 </div>
 
-                {/* Text */}
-                <div style={{ textAlign:"center" }}>
-                  <div style={{ fontSize:10, fontWeight:700, letterSpacing:"0.12em", textTransform:"uppercase", color:"#d0ccc5", marginBottom:4, lineHeight:1.3 }}>
+                {/* Title & Subtitle */}
+                <div className="text-center">
+                  <div className="text-[11px] font-bold tracking-[0.12em] uppercase text-zinc-200 leading-snug">
                     {award.title}
                   </div>
                   <div
-                    className="award-divider"
-                    style={{ height:1.5, width:0, margin:"5px auto", borderRadius:2, background:award.dividerColor, transition:"width 0.5s cubic-bezier(0.22,1,0.36,1)" }}
+                    className="award-divider h-[2px] w-0 mx-auto my-2 rounded-full transition-all duration-500 ease-out"
+                    style={{ background: award.dividerColor }}
                   />
-                  <div style={{ fontSize:9, fontWeight:600, letterSpacing:"0.22em", textTransform:"uppercase", color:award.regionColor }}>
+                  <div
+                    className="text-[10px] font-bold tracking-[0.2em] uppercase"
+                    style={{ color: award.regionColor }}
+                  >
                     {award.region}
                   </div>
                 </div>
@@ -260,20 +236,39 @@ export default function AwardsSection() {
 
         {/* Bottom decorative rule */}
         <div className="mt-16 flex items-center justify-center gap-4">
-          <div style={{ height:1, width:100, background:"linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)" }} />
+          <div
+            style={{
+              height: 1,
+              width: 100,
+              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)",
+            }}
+          />
           {[0, 1, 2].map((i) => (
-            <div key={i} style={{ width:4, height:4, borderRadius:"50%", background:"rgba(255,255,255,0.1)" }} />
+            <div
+              key={i}
+              style={{
+                width: 4,
+                height: 4,
+                borderRadius: "50%",
+                background: "rgba(255,255,255,0.12)",
+              }}
+            />
           ))}
-          <div style={{ height:1, width:100, background:"linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)" }} />
+          <div
+            style={{
+              height: 1,
+              width: 100,
+              background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent)",
+            }}
+          />
         </div>
       </div>
 
-      {/* Global hover CSS */}
       <style>{`
-        .award-card-inner:hover { border-color: rgba(255,255,255,0.14) !important; }
-        .award-card-inner:hover .award-divider { width: 28px !important; }
-        .award-card-inner:hover img { transform: scale(1.1) translateY(-2px); }
-        .award-card-inner:hover .card-ambient { opacity: 0.5 !important; }
+        .award-card:hover .award-card-inner { border-color: rgba(255,255,255,0.22); }
+        .award-card:hover .award-divider { width: 32px; }
+        .award-card:hover .award-badge-img { transform: scale(1.07); }
+        .award-card:hover .card-ambient { opacity: 0.75; }
       `}</style>
     </section>
   );
