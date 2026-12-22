@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
-import { X, Gift, Sparkles, Ticket } from "lucide-react";
+import { X, Gift, Ticket } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /*  NOTE ON INTEGRATION                                                */
@@ -28,12 +29,10 @@ const GIFT_IMG =
   "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f381.png";
 
 const PRIZES = [
-  { label: "10% OFF\nPremium", color: "#2667ff", text: "#ffffff", weight: 2 },
+  { label: "20% OFF\nPersonal\nCounselling", color: "#2667ff", text: "#ffffff", weight: 2 },
   { label: "Free Career\nReport", color: "#0e1730", text: "#ffffff", weight: 2 },
   { label: "1 Free\nSession", color: "#3f8efc", text: "#ffffff", weight: 1 },
-  { label: "Try\nAgain", color: "#e4e4e7", text: "#3f3f46", weight: 3 },
-  { label: "5% OFF\nPredictor", color: "#0e1730", text: "#ffffff", weight: 2 },
-  { label: "20% OFF\nCombo", color: "#2667ff", text: "#ffffff", weight: 1 },
+  { label: "Try\nAgain", color: "#e4e4e7", text: "#18181b", weight: 2 },
 ];
 const SEGMENT_ANGLE = 360 / PRIZES.length;
 
@@ -92,6 +91,7 @@ function Confetti({ fire }) {
 
 /* ---------------------------- Wheel Popup ---------------------------- */
 function LuckyDrawPopup({ onClose }) {
+  const router = useRouter();
   const [spinning, setSpinning] = useState(false);
   const [hasSpun, setHasSpun] = useState(false);
   const [resultIndex, setResultIndex] = useState(null);
@@ -108,6 +108,19 @@ function LuckyDrawPopup({ onClose }) {
       { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }
     );
   }, []);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
 
   const handleSpin = () => {
     if (spinning || hasSpun) return;
@@ -156,7 +169,13 @@ function LuckyDrawPopup({ onClose }) {
   const won = resultIndex !== null && PRIZES[resultIndex].label !== "Try\nAgain";
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Lucky Draw"
+      data-lenis-prevent
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4 overscroll-contain"
+    >
       <div
         className="absolute inset-0 bg-zinc-900/60 backdrop-blur-sm"
         onClick={handleClose}
@@ -224,15 +243,14 @@ function LuckyDrawPopup({ onClose }) {
                 return (
                   <div
                     key={i}
-                    className="absolute inset-0 flex justify-center"
+                    className="pointer-events-none absolute inset-0 flex justify-center items-start"
                     style={{ transform: `rotate(${mid}deg)` }}
                   >
                     <span
-                      className="mt-[22px] text-[10px] font-black uppercase leading-tight text-center whitespace-pre-line"
+                      className="mt-7 px-1 text-[10px] font-black uppercase leading-tight tracking-wide text-center whitespace-pre-line select-none"
                       style={{
                         color: p.text,
-                        width: "70px",
-                        transform: "rotate(90deg)",
+                        width: "88px",
                       }}
                     >
                       {p.label}
@@ -271,9 +289,16 @@ function LuckyDrawPopup({ onClose }) {
                     </p>
                   </div>
                   <p className="text-2xl font-black tracking-tight text-zinc-900 mb-5 italic">
-                    {PRIZES[resultIndex].label.replace("\n", " ")}
+                    {PRIZES[resultIndex].label.replace(/\n/g, " ")}
                   </p>
-                  <button className="w-full bg-zinc-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-[0.25em] hover:bg-[#2667ff] transition-all">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      router.push("/book-consultation");
+                    }}
+                    className="w-full bg-zinc-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-[0.25em] hover:bg-[#2667ff] transition-all cursor-pointer"
+                  >
                     Claim Reward
                   </button>
                 </>

@@ -236,7 +236,7 @@ export default function RoundCarousel({
                     <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         {img.flag && (
-                          <span className="w-7 h-7 rounded-full bg-white flex items-center justify-center text-sm shrink-0 shadow">
+                          <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center text-2xl leading-none shrink-0 shadow">
                             {img.flag}
                           </span>
                         )}

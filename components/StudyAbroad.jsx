@@ -113,7 +113,7 @@ const COUNTRY_DATA = [
     label: 'France',
     flag: '🇫🇷',
     title: 'Study in France',
-    image: 'https://images.unsplash.com/photo-1502602898657-3e907fa00863?q=80&w=800',
+    image: 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?q=80&w=800&auto=format&fit=crop',
     benefits: [
       'Subsidized public tuition and top Grande École business schools',
       'Hundreds of English-taught Master’s and MBA programs',
@@ -126,7 +126,7 @@ const COUNTRY_DATA = [
     label: 'Italy',
     flag: '🇮🇹',
     title: 'Study in Italy',
-    image: 'https://images.unsplash.com/photo-1516483638261-f4085ee6b3c9?q=80&w=800',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum,_Rome,_Italy.jpg?width=800',
     benefits: [
       'Prestigious historic universities with modern English tracks',
       'Affordable tuition and regional need-based scholarships',
@@ -249,7 +249,7 @@ const StudyAbroad = () => {
                     : 'bg-white/95 border-white text-zinc-700 shadow-sm'
                 }`}
               >
-                <span className="text-base leading-none">{country.flag}</span>
+                <span className="text-2xl leading-none">{country.flag}</span>
                 <span>{country.label}</span>
               </button>
             );
@@ -270,8 +270,8 @@ const StudyAbroad = () => {
               >
                 {/* Copy + CTAs */}
                 <div className="md:col-span-7 min-w-0">
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2667ff]/[0.08] border border-[#2667ff]/20 mb-4">
-                    <span className="text-base leading-none">{activeTab.flag}</span>
+                  <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2667ff]/[0.08] border border-[#2667ff]/20 mb-4">
+                    <span className="text-xl leading-none">{activeTab.flag}</span>
                     <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#2667ff]">
                       {activeTab.label} Destination
                     </span>
@@ -334,7 +334,9 @@ const StudyAbroad = () => {
                           Verified Campuses
                         </p>
                       </div>
-                      <span className="text-2xl">{activeTab.flag}</span>
+                      <span className="w-11 h-11 rounded-2xl bg-white/95 border border-white shadow-lg flex items-center justify-center text-3xl leading-none shrink-0">
+                        {activeTab.flag}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -368,7 +370,7 @@ const StudyAbroad = () => {
                           : 'bg-[#F7F8FB] border-zinc-100 text-zinc-700 hover:bg-white hover:border-[#2667ff]/30'
                       }`}
                     >
-                      <span className="text-xl leading-none shrink-0">{country.flag}</span>
+                      <span className="text-3xl leading-none shrink-0">{country.flag}</span>
                       <span className="text-xs font-extrabold tracking-tight truncate">
                         {country.label}
                       </span>

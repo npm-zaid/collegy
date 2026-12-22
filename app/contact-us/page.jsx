@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { 
   Sparkles, 
   Mail, 
+  Phone,
   MapPin, 
   Send, 
   CheckCircle2, 
@@ -278,18 +279,34 @@ function ContactPageContent() {
             
             {/* Blue Brand Card */}
             <div className="bg-zinc-900 rounded-[2.5rem] p-8 border-2 border-[#2667ff]/20 text-white group hover:scale-[1.02] transition-transform shadow-2xl relative overflow-hidden">
-               <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#2667ff]/20 rounded-full blur-3xl group-hover:bg-[#2667ff]/40 transition-colors" />
-               
-              <div className="flex items-start gap-5 relative z-10">
-                <div className="p-4 bg-gradient-to-br from-[#2667ff] to-[#3f8efc] rounded-2xl text-white group-hover:rotate-6 transition-transform shadow-lg">
-                  <Mail size={24} />
-                </div>
-                <div>
-                  <h3 className="text-[10px] font-black uppercase tracking-widest text-[#3f8efc] mb-1">Expert Support</h3>
-                  <p className="text-xl font-bold cursor-pointer hover:text-[#3f8efc] transition-colors truncate">
-                    finalebeacone@gmail.com
-                  </p>
-                </div>
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-[#2667ff]/20 rounded-full blur-3xl group-hover:bg-[#2667ff]/40 transition-colors" />
+
+              <div className="space-y-5 relative z-10">
+                <a href="tel:+918349277374" className="flex items-start gap-5 group/item">
+                  <div className="p-4 bg-gradient-to-br from-[#2667ff] to-[#3f8efc] rounded-2xl text-white group-hover/item:rotate-6 transition-transform shadow-lg shrink-0">
+                    <Phone size={22} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-[#3f8efc] mb-1">Call / WhatsApp</h3>
+                    <p className="text-xl font-bold group-hover/item:text-[#3f8efc] transition-colors">
+                      +91 83492 77374
+                    </p>
+                  </div>
+                </a>
+
+                <div className="h-px bg-white/10" />
+
+                <a href="mailto:finalebeacon@gmail.com" className="flex items-start gap-5 group/item">
+                  <div className="p-4 bg-white/10 border border-white/10 rounded-2xl text-white group-hover/item:bg-[#2667ff] group-hover/item:rotate-6 transition-all shadow-lg shrink-0">
+                    <Mail size={22} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-[10px] font-black uppercase tracking-widest text-[#3f8efc] mb-1">Expert Support</h3>
+                    <p className="text-lg sm:text-xl font-bold group-hover/item:text-[#3f8efc] transition-colors truncate">
+                      finalebeacon@gmail.com
+                    </p>
+                  </div>
+                </a>
               </div>
             </div>
 

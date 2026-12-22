@@ -7,18 +7,22 @@ import {
   Clock, 
   Video, 
   UserCheck, 
-  ChevronRight, 
   Sparkles,
   Award,
   Check
 } from "lucide-react";
 
 const EXPERTS = [
-  { id: "e1", name: "Dr. Arpit V.", role: "IIT Admissions Specialist", exp: "12+ Yrs" },
-  { id: "e2", name: "Sanya Malhotra", role: "Study Abroad Head", exp: "8+ Yrs" },
+  {
+    id: "e1",
+    name: "Vikas Bairagi",
+    role: "Founder at FinaleBeacon · BCA + MCA & MBA",
+    exp: "8+ Yrs Exp",
+    image: "/assets/vikas.jpeg",
+  },
 ];
 
-export default function page() {
+export default function BookConsultationPage() {
   const containerRef = useRef(null);
   const [selectedExpert, setSelectedExpert] = useState("e1");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -140,29 +144,34 @@ export default function page() {
             
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Expert Selection */}
-              <div className="space-y-4">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 ml-2">Choose your expert</label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-zinc-400 ml-2">Your Expert</label>
+                <div className="grid grid-cols-1 gap-4">
                   {EXPERTS.map((expert) => (
-                    <div 
+                    <div
                       key={expert.id}
                       onClick={() => setSelectedExpert(expert.id)}
-                      className={`cursor-pointer p-4 rounded-2xl border-2 transition-all flex items-center justify-between ${
-                        selectedExpert === expert.id 
-                        ? "border-[#2667ff] bg-[#2667ff]/5 shadow-lg" 
-                        : "border-zinc-50 bg-zinc-50 hover:border-zinc-200"
-                      }`}
+                      className="cursor-pointer p-4 rounded-2xl border-2 border-[#2667ff] bg-[#2667ff]/5 shadow-lg transition-all flex items-center justify-between gap-4"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${selectedExpert === expert.id ? "bg-[#2667ff] text-white" : "bg-zinc-200 text-zinc-500"}`}>
-                          {expert.name.charAt(0)}
-                        </div>
-                        <div>
-                          <p className="text-sm font-black text-zinc-900">{expert.name}</p>
-                          <p className="text-[10px] font-bold text-zinc-400 uppercase">{expert.role}</p>
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <img
+                          src={expert.image}
+                          alt={expert.name}
+                          className="w-12 h-12 rounded-xl object-cover object-top border border-white shadow-sm shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm font-black text-zinc-900">{expert.name}</p>
+                            <span className="px-2 py-0.5 rounded-full bg-[#2667ff]/10 text-[#2667ff] text-[9px] font-black uppercase tracking-wider">
+                              {expert.exp}
+                            </span>
+                          </div>
+                          <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide mt-0.5">
+                            {expert.role}
+                          </p>
                         </div>
                       </div>
-                      {selectedExpert === expert.id && <Check size={16} className="text-[#2667ff]" />}
+                      <Check size={18} className="text-[#2667ff] shrink-0" />
                     </div>
                   ))}
                 </div>

@@ -24,36 +24,47 @@ export default function LeadCaptureModal() {
 
   const modalRef = useRef(null);
   const overlayRef = useRef(null);
+  const closingRef = useRef(false);
 
   // Open after 120s — use setTimeout not setInterval
   useEffect(() => {
-    const t = setTimeout(() => setIsOpen(true), 120000);
+    const t = setTimeout(() => {
+      closingRef.current = false;
+      setIsOpen(true);
+    }, 120000);
     return () => clearTimeout(t);
   }, []);
 
   const closeModal = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+
     if (!modalRef.current || !overlayRef.current) {
       setIsOpen(false);
+      closingRef.current = false;
       return;
     }
+
+    gsap.killTweensOf([modalRef.current, overlayRef.current]);
     gsap.to(modalRef.current, {
       scale: 0.94,
       opacity: 0,
       y: 16,
-      duration: 0.22,
+      duration: 0.2,
       ease: 'power2.in',
+      overwrite: true,
     });
     gsap.to(overlayRef.current, {
       opacity: 0,
-      duration: 0.22,
+      duration: 0.2,
       ease: 'power2.in',
+      overwrite: true,
       onComplete: () => {
         setIsOpen(false);
-        setTimeout(() => {
-          setForm({ name: '', phone: '', email: '', course: '' });
-          setSubmitted(false);
-          setError('');
-        }, 180);
+        closingRef.current = false;
+        setForm({ name: '', phone: '', email: '', course: '' });
+        setSubmitted(false);
+        setError('');
       },
     });
   }, []);
@@ -165,19 +176,21 @@ export default function LeadCaptureModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="lead-modal-title"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+      data-lenis-prevent
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overscroll-contain"
     >
       {/* Backdrop */}
       <div
         ref={overlayRef}
-        className="absolute inset-0 bg-slate-950/45 backdrop-blur-md"
+        className="absolute inset-0 bg-slate-950/45 backdrop-blur-md cursor-pointer"
         onClick={closeModal}
       />
 
       {/* Light Editorial Bento Modal */}
       <div
         ref={modalRef}
-        className="relative w-full max-w-[430px] max-h-[92vh] overflow-hidden flex flex-col bg-white border-2 border-white rounded-[2.25rem] shadow-[0_32px_90px_-15px_rgba(38,103,255,0.38)]"
+        onClick={(e) => e.stopPropagation()}
+        className="relative z-10 w-full max-w-[430px] max-h-[92vh] overflow-hidden flex flex-col bg-white border-2 border-white rounded-[2.25rem] shadow-[0_32px_90px_-15px_rgba(38,103,255,0.38)]"
       >
         {/* Soft Blue Editorial Header Strip */}
         <div className="relative bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-white px-6 sm:px-7 pt-7 pb-5 border-b border-zinc-100 shrink-0 overflow-hidden">
@@ -194,15 +207,18 @@ export default function LeadCaptureModal() {
           {/* Close */}
           <button
             type="button"
-            onClick={closeModal}
+            onClick={(e) => {
+              e.stopPropagation();
+              closeModal();
+            }}
             aria-label="Close popup"
-            className="absolute top-4 right-4 z-10 w-9 h-9 rounded-xl bg-white/90 border border-zinc-200/80 flex items-center justify-center text-zinc-500 hover:bg-zinc-900 hover:border-zinc-900 hover:text-white transition-all shadow-sm"
+            className="absolute top-4 right-4 z-30 w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-600 hover:bg-zinc-900 hover:border-zinc-900 hover:text-white active:scale-95 transition-all shadow-sm cursor-pointer"
           >
-            <FiX size={17} />
+            <FiX size={18} />
           </button>
 
           {!submitted && (
-            <div className="relative z-10 pr-8">
+            <div className="relative z-10 pr-12">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-emerald-200/80 shadow-sm text-emerald-700 text-[10px] font-black uppercase tracking-[0.2em] mb-3.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 250+ Experts Online

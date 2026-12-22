@@ -24,24 +24,24 @@ const DATA = {
     sections: [
       { title: "Top colleges",           emoji: "🏆", tint: "bg-indigo-50 text-indigo-600", items: ["IIT Bombay","AIIMS","Bennett University","Avantika University","Parul University","Universal AI University","Doon Business School","Pimpri Chinchwad University"] },
       { title: "Popular colleges",       emoji: "⭐", tint: "bg-violet-50 text-violet-600", items: ["IIT Delhi","JKLU, Jaipur","RIIMS, Pune","Thakur Global Business School","BITS, Pilani","SVITS, Indore","ITM, Gwalior"] },
-      { title: "Online degrees",         emoji: "💻", tint: "bg-blue-50 text-blue-600",     items: ["Amity University Online","Parul University Online","AISECT Online","NIMMS University Online","Jaipuriya University Online","Manglaytan University Online","Symbiosis University Online"] },
+      { title: "Online degrees",         emoji: "💻", tint: "bg-blue-50 text-blue-600",     items: ["Amity University Online","Parul University Online","AISECT Online","NMIMS University Online","Jaipuria University Online","Mangalayatan University Online","Symbiosis University Online"] },
       { title: "Study abroad",           emoji: "✈️", tint: "bg-cyan-50 text-cyan-600",     items: ["UK","USA","UAE","Nepal","Canada","Australia","Germany"] },
     ],
   },
   courses: {
     viewAll: "View all courses",
     sections: [
-      { title: "Engineering & IT",  emoji: "💡", tint: "bg-indigo-50 text-indigo-600",   items: ["B. Tech / B.E.","M. Tech / M.E.","B. Arch","B.Sc. IT / CS","BCA","MCA"] },
-      { title: "Business & Commerce",emoji: "📊", tint: "bg-emerald-50 text-emerald-600", items: ["MBA","BBA / BBM / BMS","PGDM","CA","B. Com / B. Com (Hons)","M. Com"] },
-      { title: "Medical & Health",  emoji: "🩺", tint: "bg-red-50 text-red-600",         items: ["MBBS","BDS","BAMS / BHMS / BUMS","B. Pharma","M. Pharma","B. Sc Nursing","M. Sc Nursing"] },
+      { title: "Engineering & IT",  emoji: "💡", tint: "bg-indigo-50 text-indigo-600",   items: ["B.Tech / B.E.","M.Tech / M.E.","B.Arch","B.Sc. IT / CS","BCA","MCA"] },
+      { title: "Business & Commerce",emoji: "📊", tint: "bg-emerald-50 text-emerald-600", items: ["MBA","BBA / BBM / BMS","PGDM","CA","B.Com / B.Com (Hons)","M.Com"] },
+      { title: "Medical & Health",  emoji: "🩺", tint: "bg-red-50 text-red-600",         items: ["MBBS","BDS","BAMS / BHMS / BUMS","B.Pharma","M.Pharma","B.Sc Nursing","M.Sc Nursing"] },
       { title: "Law & Aviation",    emoji: "⚖️", tint: "bg-amber-50 text-amber-600",     items: ["LLB","BA LLB / BBA LLB","LLM","CPL","AME","BPT"] },
-      { title: "Arts, Design & Science", emoji: "🎨", tint: "bg-pink-50 text-pink-600",  items: ["BA","MA","B.Sc","M.Sc","B. Des","M. Des","BJMC","MJMC","BFA","MFA","BHM","MHM","B. Stat / B.Math","M. Stat / M. Math","B. Sc. Hospitality"] },
+      { title: "Arts, Design & Science", emoji: "🎨", tint: "bg-pink-50 text-pink-600",  items: ["BA","MA","B.Sc","M.Sc","B.Des","M.Des","BJMC","MJMC","BFA","MFA","BHM","MHM","B.Stat / B.Math","M.Stat / M.Math","B.Sc. Hospitality"] },
     ],
   },
   exams: {
     viewAll: "View all exams",
     sections: [
-      { title: "Engineering",   emoji: "⚙️", tint: "bg-indigo-50 text-indigo-600",   items: ["JEE Mains","JEE Advance","BITSAT","VITEEE","CUET"] },
+      { title: "Engineering",   emoji: "⚙️", tint: "bg-indigo-50 text-indigo-600",   items: ["JEE Main","JEE Advanced","BITSAT","VITEEE","CUET"] },
       { title: "Medical",       emoji: "🏥", tint: "bg-red-50 text-red-600",         items: ["NEET UG","AIIMS Nursing","NEET PG","INI-CET","FMGE"] },
       { title: "Management",    emoji: "📊", tint: "bg-emerald-50 text-emerald-600", items: ["CAT","XAT","MAT","CMAT","NMAT"] },
       { title: "Law",           emoji: "⚖️", tint: "bg-amber-50 text-amber-600",     items: ["CLAT UG","AILET","CUET LLB","LSAT India"] },
@@ -115,7 +115,7 @@ const SectionGrid = ({ sections, cols, hrefFor, onClose }) => (
       <div key={sec.title}>
         <SectionLabel tint={sec.tint} emoji={sec.emoji}>{sec.title}</SectionLabel>
         {sec.items.map((item) => (
-          <NavLink key={item} href={hrefFor(item)} onClose={onClose}>{item}</NavLink>
+          <NavLink key={item} href={hrefFor(item, sec.title)} onClose={onClose}>{item}</NavLink>
         ))}
       </div>
     ))}
@@ -157,7 +157,13 @@ const MegaContent = ({ megaKey, onClose }) => {
     );
 
   const cfg = {
-    colleges: { cols: 4, href: (i) => `/explore/${toSlug(i)}` },
+    colleges: {
+      cols: 4,
+      href: (i, secTitle) =>
+        secTitle === "Study abroad"
+          ? `/explore?category=Abroad&search=${encodeURIComponent(i)}`
+          : `/explore/${toSlug(i)}`,
+    },
     courses:  { cols: 5, href: search },
     exams:    { cols: 4, href: search },
   }[megaKey];
@@ -188,14 +194,20 @@ const MobileContent = ({ megaKey, onClose }) => {
         ))}
       </div>
     );
-  const href = megaKey === "colleges" ? (i) => `/explore/${toSlug(i)}` : search;
+  const href =
+    megaKey === "colleges"
+      ? (i, secTitle) =>
+          secTitle === "Study abroad"
+            ? `/explore?category=Abroad&search=${encodeURIComponent(i)}`
+            : `/explore/${toSlug(i)}`
+      : search;
   return (
     <div className="pb-3 pt-2 space-y-4">
       {DATA[megaKey].sections.map((sec) => (
         <div key={sec.title}>
           <SectionLabel tint={sec.tint} emoji={sec.emoji}>{sec.title}</SectionLabel>
           <div className="grid grid-cols-2 gap-x-4">
-            {sec.items.map((item) => <NavLink key={item} href={href(item)} onClose={onClose}>{item}</NavLink>)}
+            {sec.items.map((item) => <NavLink key={item} href={href(item, sec.title)} onClose={onClose}>{item}</NavLink>)}
           </div>
         </div>
       ))}

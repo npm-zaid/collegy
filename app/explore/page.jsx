@@ -8,6 +8,55 @@ import {
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 const toSlug = (str) => str?.toLowerCase().replace(/\s+/g, '-') || "";
+const canonicalText = (str = "") =>
+  str
+    .toLowerCase()
+    .replace(/[.,()\-_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\b([bm])\s+(tech|com|sc|arch|des|stat|math|pharm|pharma|ed|a|e)\b/g, "$1$2")
+    .replace(/\b([bm])\s+([bm])\s*(a|s|m|ed)\b/g, "$1$2$3");
+
+const SEARCH_ALIASES = {
+  "jee mains": ["jee main", "jee"],
+  "jee advance": ["jee advanced", "jee"],
+  "neet ug": ["neet"],
+  "bpharma": ["bpharm"],
+  "mpharma": ["mpharm"],
+  "bsc it": ["bsc cs", "bca", "it"],
+};
+
+const matchesSearchQuery = (query, fields) => {
+  const raw = query.trim();
+  if (!raw) return true;
+
+  // Support compound navbar queries like "B.Tech / B.E." or "B.Com / B.Com (Hons)"
+  const terms = Array.from(
+    new Set(
+      raw
+        .split("/")
+        .map((part) => canonicalText(part.replace(/\([^)]*\)/g, "")))
+        .filter(Boolean)
+    )
+  );
+  if (terms.length === 0) return true;
+
+  const expandedTerms = terms.flatMap((t) => [t, ...(SEARCH_ALIASES[t] || [])]);
+  const canonFields = fields.map((f) => canonicalText(f)).filter(Boolean);
+  const rawLower = raw.toLowerCase();
+  const allowRawSub = canonicalText(raw).length > 3;
+
+  return (
+    (allowRawSub && fields.some((f) => (f || "").toLowerCase().includes(rawLower))) ||
+    expandedTerms.some((term) => {
+      if (term.length <= 3) {
+        const wordRe = new RegExp(`\\b${term}\\b`);
+        return canonFields.some((f) => wordRe.test(f));
+      }
+      return canonFields.some((f) => f.includes(term));
+    })
+  );
+};
 const formatFee = (val) => {
   if (val >= 100000) return `₹${(val / 100000).toFixed(val % 100000 === 0 ? 0 : 1)}L`;
   if (val >= 1000)   return `₹${(val / 1000).toFixed(0)}K`;
@@ -201,11 +250,11 @@ function ExplorePageContent() {
   const searchParams = useSearchParams();
   useEffect(() => {
     const query = searchParams.get("search");
-    if (query) {
-      setSearch(query);
-    }
+    setSearch(query || "");
     const catQuery = searchParams.get("category") || searchParams.get("type");
-    if (catQuery) {
+    if (!catQuery) {
+      setSelectedCategory("All");
+    } else {
       const lower = catQuery.toLowerCase();
       if (lower.includes("online")) setSelectedCategory("Online");
       else if (lower.includes("next")) setSelectedCategory("Next Gen");
@@ -243,7 +292,6 @@ function ExplorePageContent() {
 
   const filteredColleges = useMemo(() => {
     return colleges.filter((clg) => {
-      const q = search.toLowerCase();
       const modeMatch =
         selectedModes.length === 0 ||
         selectedModes.some((m) => clg.studyMode?.includes(m));
@@ -269,8 +317,16 @@ function ExplorePageContent() {
         return cat === sel || cat.includes(sel);
       })();
 
+      const searchMatch = matchesSearchQuery(search, [
+        clg.name,
+        clg.city,
+        clg.state,
+        ...clg.courses,
+        ...clg.exams,
+      ]);
+
       return (
-        (clg.name.toLowerCase().includes(q) || clg.city.toLowerCase().includes(q) || clg.courses.some(course => course.toLowerCase().includes(q)) || clg.exams.some(exam => exam.toLowerCase().includes(q))) &&
+        searchMatch &&
         (selectedState    === "All States"  || clg.state    === selectedState) &&
         (selectedCity     === "All Cities"  || clg.city     === selectedCity) &&
         (selectedCourse   === "All Courses" || clg.courses.includes(selectedCourse)) &&

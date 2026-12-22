@@ -26,14 +26,10 @@ const HERO_IMAGE = "/pages-assets/new-gen-col%20(1).png";
 // Route of the mentors page ("Choose. Connect. Grow.")
 const MENTORS_ROUTE = "/mentors";
 
-const FEATURED_LOGOS = [
-  { name: "Scaler", sub: "School of Technology", logo: "/assets/new-gen-1.png" },
-  { name: "Vedam", sub: "School of Technology", logo: "/assets/new-gen-2.png" },
-  { name: "NIAT", sub: "NxtWave Institute of Advanced Technologies" },
-  { name: "ALTA", sub: "School of Technology" },
-  { name: "Newton", sub: "School of Technology" },
-  { name: "Velocity", sub: "Camp" },
-];
+const FEATURED_LOGOS = Array.from({ length: 30 }, (_, i) => ({
+  name: `New-Gen College ${i + 1}`,
+  logo: `/new-gen-col/Artboard ${i + 1}.jpg`,
+}));
 
 const FLOATERS = [
   {
@@ -153,10 +149,10 @@ function ReviewCard({ r }) {
 }
 
 const FALLBACK_COLLEGES = [
-  { id: "f1", name: "Scaler School of Technology", city: "Bengaluru", state: "Karnataka", fee: "₹4L", seats: 120, rating: "4.6", rank: "-", programs: ["B.Sc. CS", "AI & ML"], image: null, category: "Next Gen" },
-  { id: "f2", name: "Vedam School of Technology", city: "Bhopal", state: "Madhya Pradesh", fee: "₹3.5L", seats: 100, rating: "4.4", rank: "-", programs: ["B.Tech CS", "AI Track"], image: null, category: "Next Gen" },
-  { id: "f3", name: "NxtWave Institute of Advanced Technologies", city: "Hyderabad", state: "Telangana", fee: "₹2.8L", seats: 300, rating: "4.3", rank: "-", programs: ["B.Tech CSE", "Full Stack"], image: null, category: "Next Gen" },
-  { id: "f4", name: "Newton School of Technology", city: "Pune", state: "Maharashtra", fee: "₹3L", seats: 150, rating: "4.5", rank: "-", programs: ["B.Tech CS", "AI"], image: null, category: "Next Gen" },
+  { id: "f1", name: "Scaler School of Technology", city: "Bengaluru", state: "Karnataka", fee: "₹4L", seats: 120, rating: "4.6", rank: "-", programs: ["B.Sc. CS", "AI & ML"], image: "/new-gen-col/Artboard 1.jpg", category: "Next Gen" },
+  { id: "f2", name: "Vedam School of Technology", city: "Bhopal", state: "Madhya Pradesh", fee: "₹3.5L", seats: 100, rating: "4.4", rank: "-", programs: ["B.Tech CS", "AI Track"], image: "/new-gen-col/Artboard 3.jpg", category: "Next Gen" },
+  { id: "f3", name: "NxtWave Institute of Advanced Technologies", city: "Hyderabad", state: "Telangana", fee: "₹2.8L", seats: 300, rating: "4.3", rank: "-", programs: ["B.Tech CSE", "Full Stack"], image: "/new-gen-col/Artboard 5.jpg", category: "Next Gen" },
+  { id: "f4", name: "Newton School of Technology", city: "Pune", state: "Maharashtra", fee: "₹3L", seats: 150, rating: "4.5", rank: "-", programs: ["B.Tech CS", "AI"], image: "/new-gen-col/Artboard 2.jpg", category: "Next Gen" },
 ];
 
 // ─── atoms (design.md §6.1) ───────────────────────────────────────────────────
@@ -180,14 +176,6 @@ function SectionHeader({ eyebrow, title, accent }) {
         </span>
       </h2>
       <div className="w-28 h-1.5 bg-gradient-to-r from-zinc-900 to-[#2667ff] rounded-full mt-4" />
-    </div>
-  );
-}
-
-function LogoTile({ name, size = "w-10 h-10", tone = "from-[#2667ff] to-[#3f8efc]" }) {
-  return (
-    <div className={`${size} rounded-xl bg-gradient-to-br ${tone} flex items-center justify-center text-white font-black text-xs shrink-0 shadow-md`}>
-      {initials(name)}
     </div>
   );
 }
@@ -249,7 +237,7 @@ export default function NewGenPage() {
         @keyframes float-y { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
         .float-card { animation: float-y 5s ease-in-out infinite; }
         @keyframes marquee-x { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .marquee-track { animation: marquee-x 26s linear infinite; }
+        .marquee-track { animation: marquee-x 55s linear infinite; }
         .marquee-track:hover { animation-play-state: paused; }
         @keyframes connect-ring-spin {
           from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -350,20 +338,13 @@ export default function NewGenPage() {
                   WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)",
                 }}
               >
-                <div className="marquee-track flex gap-8 w-max">
+                <div className="marquee-track flex gap-4 w-max">
                   {marquee.map((l, i) => (
-                    <div key={`${l.name}-${i}`} className="flex items-center gap-3 shrink-0 opacity-75 hover:opacity-100 transition-opacity">
-                      {l.logo ? (
-                        <img src={l.logo} alt={`${l.name} ${l.sub}`} className="h-7 sm:h-8 w-auto object-contain" />
-                      ) : (
-                        <>
-                          <LogoTile name={l.name} size="w-9 h-9" tone="from-zinc-700 to-zinc-500" />
-                          <div className="leading-tight">
-                            <p className="text-sm font-black text-zinc-800 uppercase tracking-tight">{l.name}</p>
-                            <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-widest max-w-[120px] truncate">{l.sub}</p>
-                          </div>
-                        </>
-                      )}
+                    <div
+                      key={`${l.name}-${i}`}
+                      className="shrink-0 h-14 w-36 rounded-2xl bg-white border border-zinc-100 shadow-sm overflow-hidden flex items-center justify-center px-2 opacity-90 hover:opacity-100 hover:border-[#2667ff]/30 transition-all"
+                    >
+                      <img src={l.logo} alt={l.name} className="w-[92%] h-[92%] object-cover" />
                     </div>
                   ))}
                 </div>

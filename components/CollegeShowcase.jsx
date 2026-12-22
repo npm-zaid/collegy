@@ -29,11 +29,16 @@ const COLLEGES = [
   { name: 'Partner University 18', url: '/assets/partners/artboard-20.webp' },
 ];
 
+const NEW_GEN_COLLEGES = Array.from({ length: 30 }, (_, i) => ({
+  name: `New-Gen College ${i + 1}`,
+  url: `/new-gen-col/Artboard ${i + 1}.jpg`,
+}));
+
 const ROWS = [
   { id: 'r1', items: COLLEGES, degPerSec: -7.5, phase: 0 },
-  { id: 'r2', items: [...COLLEGES].reverse(), degPerSec: 6.2, phase: 10 },
+  { id: 'r2', items: NEW_GEN_COLLEGES.slice(0, 18), degPerSec: 6.2, phase: 10 },
   { id: 'r3', items: COLLEGES.slice(4).concat(COLLEGES.slice(0, 4)), degPerSec: -6.8, phase: 5 },
-  { id: 'r4', items: [...COLLEGES].reverse().slice(6).concat([...COLLEGES].reverse().slice(0, 6)), degPerSec: 7.2, phase: 14 },
+  { id: 'r4', items: NEW_GEN_COLLEGES.slice(12, 30), degPerSec: 7.2, phase: 14 },
 ];
 
 const CurvedRow = ({ items, degPerSec, phase, stageWidth }) => {

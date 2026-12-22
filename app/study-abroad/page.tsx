@@ -8,6 +8,7 @@ import {
   Globe2, ArrowRight, Plane,
   GraduationCap, ChevronDown, FileText, Landmark,
   Search, Quote, Star, ShieldCheck, X, Compass,
+  Award, ExternalLink,
 } from "lucide-react";
 
 // ─── helpers (design.md §10) ──────────────────────────────────────────────────
@@ -270,7 +271,7 @@ const OVERSEAS_CHOICES = [
     tag: "Low Public Fee",
     pswork: "12 mos Job Seeker",
     exploreTerm: "Italy",
-    src: "https://images.unsplash.com/photo-1516483638261-f4085ee6b3c9?q=80&w=800&auto=format&fit=crop",
+    src: "https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum,_Rome,_Italy.jpg?width=800",
     cardBg: "bg-[#FEF3C7]/75",
     headline: "Study in Italy",
     subtitle: "Destination overview, ISEE income-based tuition, DSU scholarships & engineering hubs",
@@ -849,6 +850,216 @@ const TESTIMONIALS = [
   },
 ];
 
+const SCHOLARSHIP_COUNTRIES = [
+  {
+    id: "australia",
+    name: "Australia",
+    flag: "🇦🇺",
+    scholarships: [
+      {
+        id: "au-rotary",
+        badge: "Rotary",
+        title: "Rotary International Ambassadorial & Global Grant Scholarships",
+        intro: "Supports international understanding and high-impact graduate study across Rotary's key focus areas for candidates pursuing degrees abroad.",
+        officialLabel: "rotary.org — Rotary Global Grant Scholarships",
+        officialUrl: "https://www.rotary.org/en/our-programs/scholarships",
+        courses: "Graduate-level coursework or research degrees (1 to 4 academic years) aligned with peace, education, health, or sustainable development.",
+        benefits: "Minimum grant funding starting from USD $30,000 covering tuition, room and board, international travel, and study supplies at partner universities.",
+      },
+      {
+        id: "au-awards",
+        badge: "AU",
+        title: "Australia Awards Scholarships (DFAT)",
+        intro: "Prestigious long-term awards administered by the Australian Government's Department of Foreign Affairs and Trade for emerging leaders from partner countries.",
+        officialLabel: "dfat.gov.au — Australia Awards Scholarships",
+        officialUrl: "https://www.dfat.gov.au/people-to-people/australia-awards/australia-awards-scholarships",
+        courses: "Full-time Undergraduate or Postgraduate Master's / PhD programs across participating Australian institutions.",
+        benefits: "Full tuition fee coverage, return economy air travel, establishment allowance, fortnightly living stipend (CLE), and Overseas Student Health Cover (OSHC).",
+      },
+    ],
+  },
+  {
+    id: "canada",
+    name: "Canada",
+    flag: "🇨🇦",
+    scholarships: [
+      {
+        id: "ca-vanier",
+        badge: "Vanier",
+        title: "Vanier Canada Graduate Scholarships (Vanier CGS)",
+        intro: "Flagship Government of Canada doctoral fellowship designed to attract world-class graduate researchers demonstrating leadership and scholarly excellence.",
+        officialLabel: "vanier.gc.ca — Vanier CGS Portal",
+        officialUrl: "https://vanier.gc.ca/en/home-accueil.html",
+        courses: "Doctoral (PhD) and combined MD/PhD programs in health research, natural sciences, engineering, social sciences, and humanities.",
+        benefits: "Valued at CAD $50,000 per year for up to 3 years during doctoral studies at nominating Canadian institutions.",
+      },
+      {
+        id: "ca-pearson",
+        badge: "UofT",
+        title: "Lester B. Pearson International Scholarships",
+        intro: "Merit scholarship recognizing international students with exceptional academic achievement and community leadership pursuing undergraduate study at University of Toronto.",
+        officialLabel: "future.utoronto.ca — Pearson Scholarship",
+        officialUrl: "https://future.utoronto.ca/pearson/about/",
+        courses: "First-entry 4-year Undergraduate programs across Arts, Science, Engineering, and Commerce at University of Toronto.",
+        benefits: "Covers full tuition, books, incidental fees, and full residence support for 4 years.",
+      },
+    ],
+  },
+  {
+    id: "cyprus",
+    name: "Cyprus",
+    flag: "🇨🇾",
+    scholarships: [
+      {
+        id: "cy-ikyk",
+        badge: "IKYK",
+        title: "Cyprus State Scholarships (IKYK Foundation)",
+        intro: "Administered by the Cyprus State Scholarship Foundation to support talented undergraduate and postgraduate candidates studying in Cyprus.",
+        officialLabel: "gov.cy — Cyprus Government Portal",
+        officialUrl: "https://www.gov.cy",
+        courses: "Accredited Bachelor's (first-cycle) and Master's (second-cycle) programs across recognized Cypriot institutions.",
+        benefits: "Merit and socioeconomic-based annual financial grants reaching up to €3,000/year (UG) and €4,000/year (PG).",
+      },
+    ],
+  },
+  {
+    id: "denmark",
+    name: "Denmark",
+    flag: "🇩🇰",
+    scholarships: [
+      {
+        id: "dk-govt",
+        badge: "DK",
+        title: "Danish Government Scholarships for Non-EU Students",
+        intro: "Awarded through the Danish Ministry of Higher Education and Science via participating Danish universities to top-performing non-EU/EEA applicants.",
+        officialLabel: "studyindenmark.dk — Danish Scholarships",
+        officialUrl: "https://studyindenmark.dk/study-options/tuition-fees-scholarships",
+        courses: "Full-degree Master's programs taught in English at Danish public research universities (UCPH, DTU, Aarhus, SDU).",
+        benefits: "Full or partial tuition fee waivers, with select universities providing an additional monthly living stipend.",
+      },
+    ],
+  },
+  {
+    id: "finland",
+    name: "Finland",
+    flag: "🇫🇮",
+    scholarships: [
+      {
+        id: "fi-uni",
+        badge: "FI",
+        title: "Finnish University Excellence & Early-Bird Tuition Waivers",
+        intro: "Distributed directly by Finnish universities alongside Studyinfo.fi admissions to recognize high-achieving non-EU/EEA fee-paying students.",
+        officialLabel: "studyinfinland.fi — Official Scholarship Guide",
+        officialUrl: "https://www.studyinfinland.fi/scholarships",
+        courses: "English-taught Bachelor's and Master's programs across Aalto University, University of Helsinki, Tampere, and LUT.",
+        benefits: "25% to 100% annual tuition fee waivers plus early-bird acceptance fee discounts across partner faculties.",
+      },
+    ],
+  },
+  {
+    id: "france",
+    name: "France",
+    flag: "🇫🇷",
+    scholarships: [
+      {
+        id: "fr-eiffel",
+        badge: "Eiffel",
+        title: "France Excellence Eiffel Scholarship Program",
+        intro: "Established by the French Ministry for Europe and Foreign Affairs to enable top international students to enroll in Master's and PhD programs in France.",
+        officialLabel: "campusfrance.org — Eiffel Excellence Program",
+        officialUrl: "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+        courses: "Master's and Doctoral programs in Engineering, Science, Economics & Management, Law, and Political Science.",
+        benefits: "Monthly allowance of €1,200 (Master's) or €2,000+ (PhD), plus return international transport, health insurance, and housing support.",
+      },
+    ],
+  },
+  {
+    id: "ireland",
+    name: "Ireland",
+    flag: "🇮🇪",
+    scholarships: [
+      {
+        id: "ie-goi",
+        badge: "GOI",
+        title: "Government of Ireland International Education Scholarships (GOI-IES)",
+        intro: "Managed by the Higher Education Authority (HEA) to support high-calibre international students studying at Irish higher education institutions.",
+        officialLabel: "hea.ie — GOI International Education Scholarships",
+        officialUrl: "https://hea.ie/policy/internationalisation/goi-ies/",
+        courses: "1 year of full-time Master's (NFQ Level 9) or PhD research across Irish universities and technological institutions.",
+        benefits: "Full tuition fee waiver from the host Irish institution plus an annual student stipend up to €10,000 (higher research grants via Research Ireland).",
+      },
+    ],
+  },
+  {
+    id: "italy",
+    name: "Italy",
+    flag: "🇮🇹",
+    scholarships: [
+      {
+        id: "it-maeci",
+        badge: "MAECI",
+        title: "Italian Government Scholarships (MAECI) & Regional DSU Grants",
+        intro: "National foreign affairs awards combined with regional DSU scholarships (EDISU, ER.GO, DSU Toscana) making Italian higher education highly accessible.",
+        officialLabel: "studyinitaly.esteri.it — MAECI Official Portal",
+        officialUrl: "https://studyinitaly.esteri.it",
+        courses: "Master's (Laurea Magistrale), AFAM, PhD, and Bachelor's programs across Italian public universities.",
+        benefits: "Full public tuition exemptions, health coverage, subsidized housing/meals, and €2,000 to €6,000+ annual DSU/MAECI stipends.",
+      },
+    ],
+  },
+  {
+    id: "new-zealand",
+    name: "New Zealand",
+    flag: "🇳🇿",
+    scholarships: [
+      {
+        id: "nz-manaaki",
+        badge: "Manaaki",
+        title: "Manaaki New Zealand Scholarships",
+        intro: "Funded by the New Zealand Government to empower global students to build leadership and technical expertise at New Zealand institutions.",
+        officialLabel: "nzscholarships.govt.nz — Manaaki Official Portal",
+        officialUrl: "https://www.nzscholarships.govt.nz/",
+        courses: "Undergraduate diplomas/degrees and Postgraduate Master's & PhD programs in sustainable development, STEM, and governance.",
+        benefits: "Full tuition fees, weekly living stipend, establishment allowance, medical/travel insurance, and return air travel.",
+      },
+    ],
+  },
+  {
+    id: "uk",
+    name: "United Kingdom",
+    flag: "🇬🇧",
+    scholarships: [
+      {
+        id: "uk-chevening",
+        badge: "Chevening",
+        title: "Chevening UK Government Scholarships",
+        intro: "The UK Government's flagship global scholarship programme funded by the Foreign, Commonwealth and Development Office for future decision-makers.",
+        officialLabel: "chevening.org — Official Chevening Portal",
+        officialUrl: "https://www.chevening.org/scholarships/",
+        courses: "Any eligible 1-year taught Master's degree across all accredited UK universities (MBA tuition cap applies).",
+        benefits: "Fully funded university tuition fees, monthly living allowance, economy return flights, arrival/departure grants, and UK visa fees.",
+      },
+    ],
+  },
+  {
+    id: "usa",
+    name: "United States",
+    flag: "🇺🇸",
+    scholarships: [
+      {
+        id: "us-fulbright",
+        badge: "Fulbright",
+        title: "Fulbright-Nehru & Fulbright Foreign Student Program",
+        intro: "Flagship international educational exchange program sponsored by the US Government (administered via USIEF in India) for graduate students and researchers.",
+        officialLabel: "us.fulbrightonline.org — Fulbright Official Portal",
+        officialUrl: "https://us.fulbrightonline.org/",
+        courses: "Full-time Master's and PhD degrees across Arts, STEM, Public Policy, Business, and Social Sciences at US universities.",
+        benefits: "J-1 visa support, round-trip airfare, full or partial tuition funding, monthly living stipend, and ASPE health coverage.",
+      },
+    ],
+  },
+];
+
 const ROADMAP = [
   { icon: Search, title: "Research", text: "Pick a country, a course and a realistic budget. Shortlist 8–10 universities across safe, target and reach." },
   { icon: FileText, title: "Entrance & language exams", text: "IELTS / TOEFL / PTE for English, plus GRE, GMAT or SAT where required. Book slots early." },
@@ -927,7 +1138,7 @@ function DetailsModal({
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               {isDestination ? (
-                <div className="w-12 h-12 rounded-2xl bg-white border border-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                <div className="w-14 h-14 rounded-2xl bg-white border border-white flex items-center justify-center text-3xl shrink-0 shadow-sm">
                   {item.flag}
                 </div>
               ) : (
@@ -970,7 +1181,7 @@ function DetailsModal({
                       : "bg-white/85 text-zinc-700 hover:bg-white"
                   }`}
                 >
-                  {isDestination && <span className="text-sm leading-none">{entry.flag}</span>}
+                  {isDestination && <span className="text-lg leading-none">{entry.flag}</span>}
                   <span>{isDestination ? entry.shortName : entry.code}</span>
                 </button>
               );
@@ -1097,6 +1308,8 @@ export default function StudyAbroadPage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [selectedExam, setSelectedExam] = useState(null);
   const [selectedDestination, setSelectedDestination] = useState(null);
+  const [activeScholarshipCountry, setActiveScholarshipCountry] = useState(SCHOLARSHIP_COUNTRIES[0].id);
+  const [openScholarshipIdx, setOpenScholarshipIdx] = useState(0);
   const modalBodyRef = useRef(null);
 
   const openExam = (exam) => {
@@ -1223,7 +1436,7 @@ export default function StudyAbroadPage() {
                       onClick={() => openDestination(c)}
                       className="flex items-center gap-3 shrink-0 opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
                     >
-                      <div className="w-9 h-9 rounded-xl bg-white border border-zinc-100 shadow-sm flex items-center justify-center text-lg shrink-0">
+                      <div className="w-11 h-11 rounded-2xl bg-white border border-zinc-100 shadow-sm flex items-center justify-center text-3xl leading-none shrink-0">
                         {c.flag}
                       </div>
                       <div className="leading-tight text-left">
@@ -1370,7 +1583,7 @@ export default function StudyAbroadPage() {
                   className="group flex items-center justify-between gap-3 rounded-2xl bg-[#F8FAFF] hover:bg-white border border-zinc-100 hover:border-[#2667ff]/35 hover:shadow-md px-4 py-3 text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-full bg-white border border-zinc-200/80 shadow-sm flex items-center justify-center text-lg shrink-0">
+                    <span className="w-11 h-11 rounded-full bg-white border border-zinc-200/80 shadow-sm flex items-center justify-center text-2xl leading-none shrink-0">
                       {country.flag}
                     </span>
                     <div className="min-w-0">
@@ -1441,11 +1654,159 @@ export default function StudyAbroadPage() {
           </div>
         </section>
 
-        {/* ══════════ 03 · ROADMAP (editorial sticky + stacked steps) ══════════ */}
+        {/* ══════════ 03 · SCHOLARSHIPS ══════════ */}
+        <section id="scholarships" className="mb-20 lg:mb-32 scroll-mt-24">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-8 lg:mb-10">
+            <div className="lg:col-span-6">
+              <Chapter n="03" eyebrow="Financial Aid" title="Global" accent="Scholarships" />
+            </div>
+            <div className="lg:col-span-6">
+              <p className="text-zinc-500 text-sm sm:text-base font-medium leading-relaxed max-w-xl">
+                Browse government and international fellowships by destination — inspect eligibility, benefits, and official portals in one click.
+              </p>
+            </div>
+          </div>
+
+          {(() => {
+            const currentGroup =
+              SCHOLARSHIP_COUNTRIES.find((c) => c.id === activeScholarshipCountry) ||
+              SCHOLARSHIP_COUNTRIES[0];
+            return (
+              <div>
+                {/* Country Pill Filter Tabs (single scrollable row) */}
+                <div className="flex items-center gap-2.5 overflow-x-auto pb-2 mb-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  {SCHOLARSHIP_COUNTRIES.map((country) => {
+                    const active = country.id === currentGroup.id;
+                    return (
+                      <button
+                        key={country.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveScholarshipCountry(country.id);
+                          setOpenScholarshipIdx(0);
+                        }}
+                        className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-black tracking-tight transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#2667ff] border-[#2667ff] text-white shadow-lg shadow-blue-500/25"
+                            : "bg-white border-zinc-200/80 text-zinc-700 hover:border-[#2667ff]/40 hover:bg-[#F7F9FF]"
+                        }`}
+                      >
+                        <span className="text-2xl leading-none">{country.flag}</span>
+                        <span>{country.name}</span>
+                        <span
+                          className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${
+                            active
+                              ? "bg-white/25 text-white"
+                              : "bg-[#2667ff]/10 text-[#2667ff]"
+                          }`}
+                        >
+                          {country.scholarships.length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Scholarship Accordions */}
+                <div className="space-y-4">
+                  {currentGroup.scholarships.map((item, idx) => {
+                    const isOpen = openScholarshipIdx === idx;
+                    return (
+                      <div
+                        key={item.id}
+                        className={`bg-white rounded-[2rem] border-2 transition-all overflow-hidden ${
+                          isOpen
+                            ? "border-[#2667ff]/35 shadow-xl shadow-blue-900/5"
+                            : "border-white shadow-md hover:border-[#2667ff]/20"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenScholarshipIdx(isOpen ? -1 : idx)}
+                          className="w-full flex items-center justify-between gap-4 px-5 sm:px-7 py-5 text-left cursor-pointer"
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <span className="px-3 py-1.5 rounded-xl bg-[#2667ff]/10 border border-[#2667ff]/20 text-[11px] font-black uppercase tracking-wider text-[#2667ff] inline-flex items-center gap-1.5 shrink-0">
+                              <Award size={13} />
+                              {item.badge}
+                            </span>
+                            <h3 className="text-base sm:text-lg font-black text-zinc-900 tracking-tight truncate">
+                              {item.title}
+                            </h3>
+                          </div>
+                          <span
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                              isOpen
+                                ? "bg-[#2667ff] text-white rotate-180"
+                                : "bg-zinc-100 text-zinc-500"
+                            }`}
+                          >
+                            <ChevronDown size={16} />
+                          </span>
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-5 sm:px-7 pb-6 pt-2 border-t border-zinc-100 space-y-4">
+                            <div className="grid gap-3 text-sm text-zinc-600 font-medium leading-relaxed">
+                              <p>
+                                <span className="font-black text-zinc-900">Introduction: </span>
+                                {item.intro}
+                              </p>
+                              <p>
+                                <span className="font-black text-zinc-900">Official Website: </span>
+                                <a
+                                  href={item.officialUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[#2667ff] hover:underline font-bold inline-flex items-center gap-1"
+                                >
+                                  {item.officialLabel}
+                                  <ExternalLink size={12} />
+                                </a>
+                              </p>
+                              <p>
+                                <span className="font-black text-zinc-900">Courses Applicable: </span>
+                                {item.courses}
+                              </p>
+                              <p>
+                                <span className="font-black text-zinc-900">Benefits: </span>
+                                {item.benefits}
+                              </p>
+                            </div>
+
+                            <div className="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100">
+                              <a
+                                href={item.officialUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-[#2667ff] hover:text-zinc-900 transition-colors"
+                              >
+                                Learn more <ExternalLink size={13} />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => router.push("/contact-us?mode=100%25%20Scholarship")}
+                                className="inline-flex items-center gap-2 bg-[#2667ff] hover:bg-zinc-900 text-white px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-colors active:scale-95 cursor-pointer shadow-sm"
+                              >
+                                Enquire now <ArrowRight size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+
+        {/* ══════════ 04 · ROADMAP (editorial sticky + stacked steps) ══════════ */}
         <section id="roadmap" className="mb-20 lg:mb-32 scroll-mt-24">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-28 h-fit">
-              <Chapter n="03" eyebrow="Roadmap" title="Six steps to" accent="takeoff" sub="From first idea to landing day, in order." />
+              <Chapter n="04" eyebrow="Roadmap" title="Six steps to" accent="takeoff" sub="From first idea to landing day, in order." />
             </div>
             <div className="lg:col-span-8 min-w-0 space-y-4 sm:space-y-5">
               {ROADMAP.map(({ icon: Icon, title, text }, i) => (
@@ -1464,11 +1825,11 @@ export default function StudyAbroadPage() {
           </div>
         </section>
 
-        {/* ══════════ 04 · TESTIMONIALS ══════════ */}
+        {/* ══════════ 05 · TESTIMONIALS ══════════ */}
         <section className="mb-20 lg:mb-32">
           <div className="flex items-end justify-between flex-wrap gap-4 mb-10 lg:mb-14">
             <Chapter
-              n="04"
+              n="05"
               eyebrow="Student Voices"
               title="Real study abroad"
               accent="stories"
@@ -1532,11 +1893,11 @@ export default function StudyAbroadPage() {
           </div>
         </section>
 
-        {/* ══════════ 05 · FAQ ══════════ */}
+        {/* ══════════ 06 · FAQ ══════════ */}
         <section className="pb-20 lg:pb-28">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-10">
             <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-28 h-fit">
-              <Chapter n="05" eyebrow="FAQ" title="Quick" accent="answers" sub="Essential details on timelines, fees, and applications." />
+              <Chapter n="06" eyebrow="FAQ" title="Quick" accent="answers" sub="Essential details on timelines, fees, and applications." />
             </div>
             <div className="lg:col-span-8 min-w-0 space-y-4">
               {FAQS.map((f, i) => {

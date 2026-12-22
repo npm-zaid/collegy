@@ -10,6 +10,7 @@ import {
   FiInstagram,
   FiLinkedin,
   FiMail,
+  FiPhone,
   FiTwitter,
 } from "react-icons/fi";
 
@@ -154,13 +155,22 @@ export default function Footer() {
                   Helping students discover verified universities, online degrees, next-gen schools, and global study destinations.
                 </p>
 
-                <a
-                  href="mailto:finalebeacon@gmail.com"
-                  className="mt-5 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs font-bold text-zinc-700 hover:border-[#2667ff]/40 hover:text-[#2667ff] transition-colors"
-                >
-                  <FiMail size={14} className="text-[#2667ff]" />
-                  finalebeacon@gmail.com
-                </a>
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <a
+                    href="tel:+918349277374"
+                    className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs font-bold text-zinc-700 hover:border-[#2667ff]/40 hover:text-[#2667ff] transition-colors"
+                  >
+                    <FiPhone size={14} className="text-[#2667ff]" />
+                    +91 83492 77374
+                  </a>
+                  <a
+                    href="mailto:finalebeacon@gmail.com"
+                    className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs font-bold text-zinc-700 hover:border-[#2667ff]/40 hover:text-[#2667ff] transition-colors"
+                  >
+                    <FiMail size={14} className="text-[#2667ff]" />
+                    finalebeacon@gmail.com
+                  </a>
+                </div>
               </div>
 
               {/* Social Links */}
